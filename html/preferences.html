@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Préférences</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body class="preferences-page">
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="preferences.html" class="nav-link active" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content">
+    <h3><i class="fas fa-cog"></i> Préférences</h3>
+
+    <!-- Onglets -->
+    <div class="preferences-tabs">
+      <button class="tab-button active" data-tab="general">
+        <i class="fas fa-sliders-h"></i> Général
+      </button>
+      <button class="tab-button" data-tab="summarization">
+        <i class="fas fa-file-alt"></i> Résumé IA
+      </button>
+    </div>
+
+    <!-- Contenu des onglets -->
+    <div class="tab-content">
+      <!-- Onglet Général -->
+      <div id="general-tab" class="tab-pane active">
+        <h4><i class="fas fa-sliders-h"></i> Paramètres généraux</h4>
+
+        <div class="form-group">
+          <label for="theme-select">Thème :</label><br>
+          <select id="theme-select">
+            <option value="dark">Sombre</option>
+            <option value="light">Clair</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="sidebar-collapsed">Barre latérale :</label><br>
+          <input type="checkbox" id="sidebar-collapsed">
+          <label for="sidebar-collapsed">Réduite par défaut</label>
+        </div>
+
+        <!-- Section Sauvegarde/Restauration -->
+        <div class="backup-section">
+          <div class="section-header">
+            <h5><i class="fas fa-database"></i> Sauvegarde & Restauration</h5>
+          </div>
+          
+          <div class="backup-actions">
+            <div class="backup-group">
+              <button id="export-all-data-btn" class="export-btn">
+                <i class="fas fa-download"></i> Exporter toutes les données
+              </button>
+              <small class="help-text">Télécharge un fichier contenant tous vos paramètres, prompts, clé API, etc.</small>
+            </div>
+            
+            <div class="backup-group">
+              <button id="import-all-data-btn" class="import-btn">
+                <i class="fas fa-upload"></i> Importer des données
+              </button>
+              <input type="file" id="import-data-input" accept=".json" style="display: none;">
+              <small class="help-text">Restaure vos données depuis un fichier d'export précédent</small>
+            </div>
+          </div>
+          
+          <div class="backup-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Attention :</strong> L'import remplacera toutes vos données actuelles. Pensez à faire un export avant d'importer.
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet Résumé IA -->
+      <div id="summarization-tab" class="tab-pane">
+        <h4><i class="fas fa-file-alt"></i> Paramètres de résumé IA</h4>
+
+        <div class="form-group">
+          <label for="gemini-api-key">Clé API Gemini :</label><br>
+          <div class="api-key-wrap">
+            <input type="password" id="gemini-api-key" placeholder="Entrez votre clé API Gemini" autocomplete="off">
+            <button id="eyeButton" class="eye" type="button"
+                    aria-label="Afficher la clé API"
+                    aria-pressed="false" title="Afficher/masquer la clé API">
+              <div class="eyeball">
+                <div class="iris">
+                  <div class="pupil"></div>
+                </div>
+                <div class="shine"></div>
+              </div>
+              <div class="lid top" aria-hidden="true"></div>
+              <div class="lid bottom" aria-hidden="true"></div>
+            </button>
+          </div>
+          <small class="help-text">Obtenez une clé API gratuite sur <a href="https://makersuite.google.com/app/apikey" target="_blank">Google AI Studio</a>. Cliquez l'œil pour afficher/masquer.</small>
+        </div>
+
+        <div class="summary-prompts-section">
+          <div class="section-header">
+            <h5><i class="fas fa-edit"></i> Prompts de résumé</h5>
+            <button id="add-prompt-btn" class="add-prompt-btn">
+              <i class="fas fa-plus"></i> Ajouter un prompt
+            </button>
+          </div>
+
+          <div id="prompts-list" class="prompts-list">
+            <!-- Les prompts seront chargés ici dynamiquement -->
+          </div>
+        </div>
+
+        <div class="form-group">
+          <button id="reset-prompts-btn" class="reset-btn">
+            <i class="fas fa-undo"></i> Réinitialiser aux prompts par défaut
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="preferences-actions">
+      <button id="save-preferences-btn" class="save-btn">
+        <i class="fas fa-save"></i> Sauvegarder
+      </button>
+      <button id="cancel-preferences-btn" class="cancel-btn">
+        <i class="fas fa-times"></i> Annuler
+      </button>
+    </div>
+  </div>
+
+  <!-- Template pour les prompts -->
+  <template id="prompt-template">
+    <div class="prompt-item">
+      <div class="prompt-header">
+        <input type="text" class="prompt-name" placeholder="Nom du prompt">
+        <button class="delete-prompt-btn" title="Supprimer ce prompt">
+          <i class="fas fa-trash"></i>
+        </button>
+      </div>
+      <textarea class="prompt-template" placeholder="Template du prompt (utilisez {texte} pour le contenu)" rows="4"></textarea>
+      <input type="number" class="prompt-max-chars" placeholder="1000" min="500" max="10000" title="Nombre maximum de caractères pour le résumé (500-10000)">
+      <small class="help-text">Limites: 500-10000 caractères (validé automatiquement)</small>
+      <div class="prompt-details">
+        <input type="text" class="prompt-description" placeholder="Description courte">
+      </div>
+    </div>
+  </template>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/preferences.js"></script>
+</body>
+</html>

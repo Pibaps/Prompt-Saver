@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Ajouter un nouveau prompt</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link active" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content">
+    <h3>Ajouter un nouveau prompt</h3>
+    <div class="form-group">
+      <label for="new-prompt-id">ID du prompt :</label><br>
+      <input type="text" id="new-prompt-id" placeholder="ID du prompt">
+    </div>
+    <div class="form-group">
+      <label for="new-prompt-label">Label du prompt :</label><br>
+      <input type="text" id="new-prompt-label" placeholder="Label du prompt">
+    </div>
+    <div class="form-group">
+      <label for="new-prompt-model">Modèle du prompt :</label><br>
+      <textarea id="new-prompt-model" rows="4" cols="40" placeholder="Modèle du prompt"></textarea>
+    </div>
+    <div class="form-group">
+      <label for="new-prompt-description">Description :</label><br>
+      <input type="text" id="new-prompt-description" placeholder="Description courte du prompt">
+    </div>
+    <button id="add-prompt-btn">Ajouter le prompt</button>
+
+    <h3>Gérer les prompts</h3>
+    <div class="form-group">
+      <button id="download-prompts-btn">Télécharger les prompts</button>
+      <input type="file" id="upload-prompts-input" style="display: none;">
+      <button id="upload-prompts-btn">Uploader des prompts</button>
+    </div>
+
+    <h3>Aide <button id="toggle-help-btn" class="toggle-help-btn">Masquer</button></h3>
+    <div class="form-group help" id="help-panel">
+      <p>Utilisez <code>[élément]</code> dans votre prompt pour indiquer où les éléments seront insérés.</p>
+      <p>Par exemple : <code>Créez une image basée sur cet élément : [élément]</code></p>
+      <p>Pour plusieurs éléments, utilisez simplement plusieurs <code>[élément]</code></p>
+      <p>Par exemple : <code>Créez une image basée sur ces éléments : [élément], [élément]</code></p>
+    </div>
+
+    <footer>
+      <p>&copy; 2024-2025 Pibaps. Tous droits réservés.</p>
+    </footer>
+  </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/services/scraper/index.js"></script>
+  <script type="module" src="/js/popup/index.js"></script>
+</body>
+</html>

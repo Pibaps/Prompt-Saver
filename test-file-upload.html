@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test - Fichiers locaux</title>
+  <link rel="stylesheet" type="text/css" href="../css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    body {
+      width: 800px;
+      height: 600px;
+      padding: 20px;
+    }
+    .test-section {
+      margin: 20px 0;
+      padding: 15px;
+      background-color: var(--secondary-color);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+    }
+    .test-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--primary-color);
+    }
+  </style>
+</head>
+<body>
+  <h2>Test - Gestion des fichiers locaux</h2>
+  
+  <div class="test-section">
+    <div class="test-title">1. Ajout de fichiers</div>
+    <div class="form-group" id="file-upload-container">
+      <label for="file-input">Fichiers locaux :</label><br>
+      <div class="file-input-container">
+        <input type="file" id="file-input" accept=".txt,.csv,.c,.cpp,.java,.py,.js,.ts,.jsx,.tsx,.html,.css,.json,.md,.markdown,.lst,.xml,.yaml,.yml,.log,.sql,.sh,.bash,.ini,.conf,.config,.env,.rb,.go,.rs,.swift,.kt,.scala,.php,.pl,.r,.tex,.rst,.adoc,.toml" multiple style="display: none;">
+        <button id="add-file-btn" class="add-file-btn" title="Ajouter des fichiers">
+          <i class="fas fa-file-upload"></i> Ajouter des fichiers
+        </button>
+      </div>
+      <div id="file-list" class="file-list">
+        <!-- Les fichiers ajoutés apparaîtront ici -->
+      </div>
+      <div class="file-help">
+        <small><i class="fas fa-file-alt"></i> Fichiers textuels uniquement (max 10MB). Utilisez [FILE1], [FILE2], etc. dans votre prompt.</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="test-section">
+    <div class="test-title">2. Résultat</div>
+    <div id="result"></div>
+  </div>
+
+  <script type="module">
+    import * as fileManager from '../js/services/fileManager.js';
+
+    const fileInput = document.getElementById('file-input');
+    const addFileBtn = document.getElementById('add-file-btn');
+    const fileList = document.getElementById('file-list');
+    const result = document.getElementById('result');
+
+    let files = [];
+
+    addFileBtn.addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', async () => {
+      if (!fileInput.files || fileInput.files.length === 0) return;
+
+      const filesToAdd = Array.from(fileInput.files);
+      
+      for (const file of filesToAdd) {
+        try {
+          const fileObject = await fileManager.createFileObject(file);
+          files.push(fileObject);
+          console.log('Fichier ajouté:', fileObject);
+        } catch (error) {
+          console.error('Erreur:', error);
+          alert(`Erreur avec ${file.name}: ${error.message}`);
+        }
+      }
+
+      fileInput.value = '';
+      updateFileList();
+      updateResult();
+    });
+
+    function removeFile(index) {
+      files.splice(index, 1);
+      updateFileList();
+      updateResult();
+    }
+
+    function updateFileList() {
+      fileList.innerHTML = '';
+
+      if (files.length === 0) {
+        return;
+      }
+
+      files.forEach((file, index) => {
+        const fileItem = document.createElement('div');
+        fileItem.className = 'file-item';
+
+        const fileIcon = fileManager.getFileIcon(file.name);
+        const fileSizeFormatted = fileManager.formatFileSize(file.size);
+        const fileChars = file.length.toLocaleString();
+
+        fileItem.innerHTML = `
+          <span class="file-item-number">${index + 1}</span>
+          <div class="file-item-icon">
+            <i class="${fileIcon}"></i>
+          </div>
+          <div class="file-item-info">
+            <div class="file-item-name" title="${file.name}">${file.name}</div>
+            <div class="file-item-meta">
+              <span class="file-item-size">
+                <i class="fas fa-file"></i> ${fileSizeFormatted}
+              </span>
+              <span class="file-item-chars">
+                <i class="fas fa-align-left"></i> ${fileChars} car.
+              </span>
+            </div>
+          </div>
+          <button class="remove-file-btn" data-index="${index}" title="Supprimer ce fichier">
+            <i class="fas fa-times"></i>
+          </button>
+        `;
+
+        fileList.appendChild(fileItem);
+      });
+
+      // Attach remove listeners
+      fileList.querySelectorAll('.remove-file-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const index = parseInt(e.currentTarget.dataset.index);
+          removeFile(index);
+        });
+      });
+    }
+
+    function updateResult() {
+      if (files.length === 0) {
+        result.textContent = 'Aucun fichier ajouté';
+        return;
+      }
+
+      result.innerHTML = `
+        <strong>${files.length} fichier(s) chargé(s)</strong><br>
+        ${files.map((f, i) => `
+          <div style="margin: 5px 0;">
+            [FILE${i+1}] → ${f.name} (${f.length.toLocaleString()} caractères)
+          </div>
+        `).join('')}
+      `;
+    }
+
+    updateResult();
+  </script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Utilisation de l'extension</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body class="usage-page">
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link active" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content">
+    <h3>Sauvegardez vos prompts</h3>
+    <div class="form-group">
+      <label for="ai-type">Type d'IA :</label><br>
+      <select id="ai-type">
+        <option value="">Veuillez choisir une IA</option>
+        <option value="chatgpt">ChatGPT</option>
+        <option value="notebooklm">NoteBookLM</option>
+        <option value="gemini">Gemini</option>
+        <option value="perplexity">Perplexity</option>
+      </select>
+    </div>
+    <div class="form-group" id="temporary-chat-container">
+      <input type="checkbox" id="temporary-chat">
+      <label for="temporary-chat">Chat temporaire</label>
+    </div>
+    <div class="form-group" id="open-new-tab-container">
+      <input type="checkbox" id="open-new-tab">
+      <label for="open-new-tab">Ouvrir dans un nouvel onglet</label>
+    </div>
+    <div class="form-group" id="url-scraping-container">
+      <label for="url-input">URLs à scraper :</label><br>
+      <div class="url-input-container">
+        <input type="url" id="url-input" placeholder="https://example.com/article" class="url-input-field">
+        <button id="add-url-btn" class="add-url-btn" title="Ajouter cette URL">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+      <div id="url-list" class="url-list">
+        <!-- Les URLs ajoutées apparaîtront ici -->
+      </div>
+      <div class="url-help">
+        <small><i class="fas fa-spider"></i> Cliquez sur l'icône araignée pour scraper individuellement, ou "Scraper tout" pour tout scraper d'un coup. <i class="fas fa-edit"></i> pour modifier, <i class="fas fa-arrows-alt-v"></i> pour réorganiser. Utilisez [URL1], [URL2], etc. dans votre prompt.</small>
+      </div>
+      <div class="url-actions" id="url-actions" style="display: none;">
+        <button id="scrape-all-btn" class="scrape-btn">
+          <i class="fas fa-spider"></i> Scraper tout
+        </button>
+      </div>
+      
+      <!-- Progress bar (pendant le scraping) -->
+      <div id="progress-container" class="progress-container" style="display: none;">
+        <div class="progress-info">
+          <span id="progress-text">Préparation...</span>
+          <button id="cancel-scraping-btn" class="cancel-btn" title="Abandonner le scraping et compter les caractères">
+            <i class="fas fa-stop"></i> Abandonner scraping
+          </button>
+        </div>
+        <div class="progress-bar">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="progress-details" class="progress-details"></div>
+      </div>
+
+      <!-- Aperçu du contenu scrapé (après scraping terminé) -->
+      <div id="scraped-content-preview" class="scraped-content-preview" style="display: none;">
+        <h4>Contenu scrapé :</h4>
+        <div id="scraped-content-list" class="scraped-content-list"></div>
+        <div class="preview-actions">
+          <button id="clear-scraped-btn" class="clear-btn">
+            <i class="fas fa-trash"></i> Effacer tout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Fichiers locaux -->
+    <div class="form-group" id="file-upload-container">
+      <label for="file-input">Fichiers locaux :</label><br>
+      <div class="file-input-container">
+        <input type="file" id="file-input" accept=".txt,.csv,.c,.cpp,.java,.py,.js,.ts,.jsx,.tsx,.html,.css,.json,.md,.markdown,.lst,.xml,.yaml,.yml,.log,.sql,.sh,.bash,.ini,.conf,.config,.env,.rb,.go,.rs,.swift,.kt,.scala,.php,.pl,.r,.tex,.rst,.adoc,.toml" multiple style="display: none;">
+        <button id="add-file-btn" class="add-file-btn" title="Ajouter des fichiers">
+          <i class="fas fa-file-upload"></i> Ajouter des fichiers
+        </button>
+      </div>
+      <div id="file-list" class="file-list">
+        <!-- Les fichiers ajoutés apparaîtront ici -->
+      </div>
+      <div class="file-help">
+        <small><i class="fas fa-file-alt"></i> Fichiers textuels uniquement (max 10MB). Utilisez [FILE1], [FILE2], etc. dans votre prompt. Les résumés se gèrent dans "Gestion des sources".</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="prompt-type">Type de prompt :</label><br>
+      <select id="prompt-type">
+        <!-- Options seront ajoutées dynamiquement -->
+      </select>
+    </div>
+    <div id="model-container">
+      <!-- Zones de remplissage des éléments seront ajoutées dynamiquement -->
+    </div>
+    <div class="form-group">
+      <label for="prompt-content">Contenu du prompt :</label>
+      <textarea id="prompt-content" rows="6" placeholder="Le contenu du prompt apparaîtra ici et peut être modifié avant l'envoi."></textarea>
+      <div id="char-counter" class="char-counter">0/45000</div>
+    </div>
+    <div class="workflow-info">
+      <small><i class="fas fa-info-circle"></i> Nouveau workflow : 1) Ajoutez vos URLs, 2) Modifiez/réorganisez si besoin, 3) Scraper individuellement ou "Scraper tout", 4) Vérifiez l'aperçu, 5) Cliquez sur "Envoyer à l'IA"</small>
+    </div>
+    <button id="submit-btn">Envoyer à l'IA</button>
+    
+    <!-- Rappel pour les [URLX] manquants -->
+    <div id="url-reminder" class="url-reminder" style="display: none;">
+      <div class="reminder-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="reminder-content">
+        <strong>Rappel :</strong> Vous avez ajouté <span id="url-count">0</span> URL(s) mais n'avez pas inclus tous les placeholders [URLX] dans votre prompt.
+        <div id="missing-urls" class="missing-urls"></div>
+        <div class="placeholder-info">
+          <p><strong>Placeholders disponibles :</strong></p>
+          <ul>
+            <li><code>[URL1]</code>, <code>[URL2]</code>, etc. - Contenu scrapé brut de chaque URL</li>
+            <li><code>[FILE1]</code>, <code>[FILE2]</code>, etc. - Contenu de chaque fichier uploadé</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/services/scraper/index.js"></script>
+  <script type="module" src="/js/popup/index.js"></script>
+</body>
+</html>

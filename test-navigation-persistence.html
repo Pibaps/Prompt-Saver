@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test - Navigation Persistence</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #1a1a1a;
+      height: 100vh;
+      padding: 20px;
+      border-right: 1px solid #2a2a2a;
+    }
+
+    .content {
+      flex: 1;
+      padding: 40px;
+      height: 100vh;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .tab-button {
+      padding: 10px 20px;
+      margin-right: 10px;
+      background: #2a2a2a;
+      border: none;
+      color: #e8e8e8;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-bottom: 10px;
+    }
+
+    .tab-button.active {
+      background: #4a90e2;
+    }
+
+    .tab-pane {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .test-content {
+      height: 2000px;
+      background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%);
+      padding: 20px;
+      border-radius: 8px;
+    }
+
+    h1 {
+      margin-top: 0;
+    }
+
+    .info {
+      background: #2a2a2a;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      border-left: 3px solid #4a90e2;
+    }
+
+    .scroll-marker {
+      height: 100px;
+      border: 2px dashed #4a90e2;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h3>Navigation Test</h3>
+    <p style="font-size: 12px; color: #9ca3af;">
+      Ce test simule la navigation de l'extension.
+    </p>
+  </div>
+
+  <div class="content">
+    <h1>Test de Persistance de Navigation</h1>
+
+    <div class="info">
+      <strong>Instructions de test :</strong>
+      <ol>
+        <li>Cliquez sur les onglets ci-dessous</li>
+        <li>Scrollez vers le bas dans chaque onglet</li>
+        <li>Fermez cette page (ou rechargez-la avec F5)</li>
+        <li>Rouvrez la page : vous devriez être sur le même onglet et à la même position de scroll</li>
+        <li><strong>Nouveau:</strong> La page se souvient aussi de quelle page vous étiez (simule la persistance entre pages)</li>
+      </ol>
+    </div>
+
+    <!-- Onglets -->
+    <div class="tabs">
+      <button class="tab-button active" data-tab="general">Onglet Général</button>
+      <button class="tab-button" data-tab="advanced">Onglet Avancé</button>
+      <button class="tab-button" data-tab="about">À propos</button>
+    </div>
+
+    <!-- Contenu des onglets -->
+    <div id="general-tab" class="tab-pane active">
+      <h2>Onglet Général</h2>
+      <div class="test-content">
+        <p>Contenu du premier onglet</p>
+        <div class="scroll-marker">500px</div>
+        <div class="scroll-marker">1000px</div>
+        <div class="scroll-marker">1500px</div>
+        <div class="scroll-marker">2000px - Fin du contenu</div>
+      </div>
+    </div>
+
+    <div id="advanced-tab" class="tab-pane">
+      <h2>Onglet Avancé</h2>
+      <div class="test-content">
+        <p>Contenu du deuxième onglet</p>
+        <div class="scroll-marker">500px</div>
+        <div class="scroll-marker">1000px</div>
+        <div class="scroll-marker">1500px</div>
+        <div class="scroll-marker">2000px - Fin du contenu</div>
+      </div>
+    </div>
+
+    <div id="about-tab" class="tab-pane">
+      <h2>À propos</h2>
+      <div class="test-content">
+        <p>Contenu du troisième onglet</p>
+        <div class="scroll-marker">500px</div>
+        <div class="scroll-marker">1000px</div>
+        <div class="scroll-marker">1500px</div>
+        <div class="scroll-marker">2000px - Fin du contenu</div>
+      </div>
+    </div>
+
+    <div class="info" style="margin-top: 30px;">
+      <strong>État actuel :</strong><br>
+      Page: <span id="current-page">-</span><br>
+      Page sauvegardée: <span id="saved-page">-</span><br>
+      Onglet actif: <span id="active-tab">-</span><br>
+      Position de scroll: <span id="scroll-pos">0</span>px
+    </div>
+  </div>
+
+  <script>
+    // Simuler chrome.storage pour le test en mode standalone
+    if (typeof chrome === 'undefined' || !chrome.storage) {
+      window.chrome = {
+        storage: {
+          local: {
+            get: async (keys) => {
+              const result = {};
+              if (Array.isArray(keys)) {
+                keys.forEach(key => {
+                  const value = localStorage.getItem(key);
+                  if (value) result[key] = JSON.parse(value);
+                });
+              } else if (typeof keys === 'string') {
+                const value = localStorage.getItem(keys);
+                if (value) result[keys] = JSON.parse(value);
+              } else if (typeof keys === 'object') {
+                Object.keys(keys).forEach(key => {
+                  const value = localStorage.getItem(key);
+                  result[key] = value ? JSON.parse(value) : keys[key];
+                });
+              }
+              return result;
+            },
+            set: async (items) => {
+              Object.keys(items).forEach(key => {
+                localStorage.setItem(key, JSON.stringify(items[key]));
+              });
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <script src="/js/navigation-persistence.js"></script>
+  <script>
+    // Gérer les clics sur les onglets
+    const tabButtons = document.querySelectorAll('.tab-button');
+    const tabPanes = document.querySelectorAll('.tab-pane');
+
+    tabButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const tabId = button.getAttribute('data-tab');
+        
+        // Désactiver tous les onglets
+        tabButtons.forEach(btn => btn.classList.remove('active'));
+        tabPanes.forEach(pane => pane.classList.remove('active'));
+        
+        // Activer l'onglet cliqué
+        button.classList.add('active');
+        document.getElementById(`${tabId}-tab`).classList.add('active');
+        
+        updateStatus();
+      });
+    });
+
+    // Mettre à jour l'affichage de l'état
+    async function updateStatus() {
+      document.getElementById('current-page').textContent = 
+        window.navigationPersistence.getCurrentPage();
+      
+      const savedPage = await window.navigationPersistence.getSavedPage();
+      document.getElementById('saved-page').textContent = savedPage;
+      
+      const activeButton = document.querySelector('.tab-button.active');
+      document.getElementById('active-tab').textContent = 
+        activeButton ? activeButton.getAttribute('data-tab') : 'none';
+      
+      const content = document.querySelector('.content');
+      document.getElementById('scroll-pos').textContent = 
+        Math.round(content.scrollTop);
+    }
+
+    // Mettre à jour l'état au scroll
+    document.querySelector('.content').addEventListener('scroll', () => {
+      updateStatus();
+    });
+
+    // Initialiser l'affichage
+    setTimeout(updateStatus, 100);
+  </script>
+</body>
+</html>

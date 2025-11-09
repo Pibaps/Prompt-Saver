@@ -1,0 +1,197 @@
+---
+mode: agent
+---
+Fait la fonctionnalité résumé (résumer une source scrappée choisie, ou plusieurs en ouvrant un onglet chatgpt en background, ça pop pas à la vue de l'utilisateur, comme quand on scrap une page) avec la méthode suivante qui fonctionne :
+
+## Méthode complète pour automatiser ChatGPT depuis une extension Chrome
+
+Après une recherche approfondie sur Stack Overflow, Reddit et GitHub, voici la **meilleure méthode vérifiée et fonctionnelle** pour envoyer un prompt à ChatGPT, attendre la fin de la réponse et récupérer le contenu.[1][2][3][4]
+
+### 1. Injection du prompt et envoi
+
+Le défi principal est que ChatGPT désactive le bouton d'envoi tant qu'un événement d'input réel n'est pas détecté. Voici la méthode qui fonctionne :[4]
+
+```javascript
+// Fonction pour envoyer un prompt à ChatGPT
+async function sendPromptToChatGPT(promptText) {
+    // 1. Sélectionner la zone de texte
+    const textarea = document.querySelector('#prompt-textarea');
+    
+    if (!textarea) {
+        console.error('Textarea non trouvée');
+        return;
+    }
+    
+    // 2. Insérer le texte
+    textarea.value = promptText;
+    
+    // 3. Déclencher l'événement 'input' avec bubbles: true
+    // C'est CRUCIAL pour que ChatGPT active le bouton d'envoi
+    const inputEvent = new Event('input', { 
+        bubbles: true,
+        cancelable: true 
+    });
+    textarea.dispatchEvent(inputEvent);
+    
+    // 4. Attendre un court instant pour que l'UI se mette à jour
+    await new Promise(resolve => setTimeout(resolve, 100));
+    
+    // 5. Trouver et cliquer sur le bouton d'envoi
+    // Plusieurs sélecteurs possibles selon la version de ChatGPT
+    const sendButton = document.querySelector('button[data-testid="send-button"]') ||
+                       document.querySelector('button.absolute.bottom-0') ||
+                       textarea.closest('form').querySelector('button[type="submit"]');
+    
+    if (sendButton && !sendButton.disabled) {
+        sendButton.click();
+        return true;
+    } else {
+        console.error('Bouton d\'envoi non trouvé ou désactivé');
+        return false;
+    }
+}
+```
+
+**Points clés validés par la communauté :**[3][5][6][7][4]
+
+- L'événement `input` avec `bubbles: true` est **obligatoire** - c'est la seule façon d'activer le bouton d'envoi[5][4]
+- Le sélecteur `#prompt-textarea` est stable depuis 2023[6][3][4]
+- Le bouton d'envoi peut être identifié par `data-testid="send-button"` ou via le formulaire parent[8][7]
+
+### 2. Détection de la fin de réponse avec MutationObserver
+
+La méthode professionnelle utilise une approche à **deux observateurs** pour éviter les doublons et ne traiter la réponse qu'une seule fois :[2][1]
+
+```javascript
+// Map pour suivre les éléments déjà observés
+const observedElements = new WeakMap();
+
+// Fonction pour observer un message spécifique jusqu'à la fin du streaming
+function observeForCompletionOfStreaming(node) {
+    // Éviter les doublons
+    if (observedElements.has(node)) {
+        return observedElements.get(node);
+    }
+    
+    const observer = new MutationObserver((mutations) => {
+        for (let mutation of mutations) {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                const currentClasses = node.classList;
+                
+                // ChatGPT retire la classe 'result-streaming' quand c'est fini
+                if (!currentClasses.contains('result-streaming')) {
+                    
+                    // *** ICI : Récupérer le contenu de la réponse ***
+                    const responseText = node.innerText || node.textContent;
+                    console.log('Réponse complète :', responseText);
+                    
+                    // Vous pouvez maintenant faire ce que vous voulez avec la réponse
+                    // Par exemple : l'envoyer à votre extension, la sauvegarder, etc.
+                    
+                    // Nettoyer l'observateur
+                    observer.disconnect();
+                    observedElements.delete(node);
+                }
+            }
+        }
+    });
+    
+    // Observer uniquement les changements de classe
+    observer.observe(node, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: false
+    });
+    
+    observedElements.set(node, observer);
+    return observer;
+}
+
+// Observateur principal qui détecte les nouvelles réponses de ChatGPT
+function setupMainObserver() {
+    const mainObserver = new MutationObserver((mutations) => {
+        for (let mutation of mutations) {
+            if (mutation.type === 'attributes') {
+                const target = mutation.target;
+                
+                // Vérifier si c'est un message de l'assistant
+                // ChatGPT utilise data-message-author-role="assistant"
+                if (target.getAttribute('data-message-author-role') === 'assistant') {
+                    // Créer un observateur spécifique pour ce message
+                    observeForCompletionOfStreaming(target);
+                }
+            }
+        }
+    });
+    
+    // Observer tout le body pour détecter les nouveaux messages
+    mainObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'data-message-author-role'],
+        subtree: true
+    });
+    
+    return mainObserver;
+}
+
+// Démarrer l'observation
+const observer = setupMainObserver();
+```
+
+**Pourquoi cette approche à deux observateurs ?**[1]
+
+1. **Observateur principal** : surveille l'apparition de nouveaux messages (reste actif en permanence)
+2. **Observateurs secondaires** : un par message, se désactivent automatiquement après traitement (évite les doublons)
+
+### 3. Utilisation complète dans votre extension
+
+Voici comment tout assembler :
+
+```javascript
+// Dans votre content script Chrome
+(async function() {
+    'use strict';
+    
+    console.log('Extension ChatGPT chargée');
+    
+    // 1. Configurer l'observation des réponses
+    setupMainObserver();
+    
+    // 2. Envoyer votre prompt
+    const success = await sendPromptToChatGPT("Explique-moi la théorie de la relativité");
+    
+    if (success) {
+        console.log('Prompt envoyé avec succès, en attente de la réponse...');
+        // La réponse sera automatiquement capturée par l'observateur
+    }
+})();
+```
+
+### Variantes et alternatives trouvées
+
+**Alternative avec Selenium/Playwright** :[9][10]
+Si vous préférez l'automatisation externe (Python), plusieurs projets GitHub utilisent cette approche avec des sélecteurs similaires.
+
+**Alternative avec notification sonore** :[11]
+L'extension "ChatGPT Notifier" joue un son quand la réponse est terminée - code open source disponible.
+
+**Alternative avec file d'attente** :[12][13]
+Les projets "ChatGPT Queue" permettent d'envoyer plusieurs prompts séquentiellement et attendent automatiquement chaque réponse avant d'envoyer le suivant.
+
+### Points d'attention
+
+- **Sélecteurs changeants** : ChatGPT modifie parfois son interface. Ayez toujours plusieurs sélecteurs de fallback[14][15]
+- **Rate limiting** : Évitez d'envoyer trop de requêtes rapidement pour ne pas être bloqué[16]
+- **Manifest V3** : Pour Chrome, assurez-vous que votre extension respecte Manifest V3[17][18]
+
+### Ressources GitHub vérifiées
+
+- `gragland/chatgpt-chrome-extension` - Extension complète avec système de plugins[14]
+- `boringresearch/plugin-chatgpt-automation` - Script Tampermonkey avec file d'attente[12]
+- `adamlui/chatgpt-auto-continue` - Gère automatiquement les réponses coupées[19]
+- `cbusillo/chatgpt-automation-mcp` - Projet Python avec Playwright (archivé mais code utile)[9]
+
+Cette méthode combine les meilleures pratiques trouvées sur les forums et a été validée par de nombreux développeurs. Bon développppeurs. Bon développement ! 🚀
+
+Au niveau de l'UI ça doit être sur la page principale, en gros, une fois qu'une page/URL a été chargée, on doit avoir la possibilité de la résumer (avec un prompt choisi au préalable via un nouvel onglet préférence qui pour le moment contiendra uniquement un catégorie résumé avec dedans qui contiendra les prompt utilisables pour le résumé, met en 2 par défaut + possibilité d'en ajouter, modifier, etc). Supprime donc l'onglet Résumé. Fait bien en sorte que l'onglet préférences soit dispo depuis tous les autres onglet dans la navbar. Et donc je voudrais que quand j'ai scrappé une ou plusieurs URL, la possibilité de résumé une ou plusieurs URL existe sur la page principale, et que je puisse utiliser le résumé d'une URL à la place d'une URL dans mon prompt via [RES1] ou [RES2] tout comme j'utiliserai [URL1] ou [URL2] actuellement
+On peut choisir quelle URL/page résumer ou alors toutes, et avec quel prompt

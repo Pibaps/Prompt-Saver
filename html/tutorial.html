@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Tutoriel</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link active" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content tutorial-page">
+    <h3>Tutoriel complet</h3>
+    <div class="form-group">
+      <p>Bienvenue dans Prompt Saver ! Ce guide vous explique toutes les fonctionnalités, la sauvegarde/restauration, la gestion des prompts, le scraping, la navigation persistante, et répond à vos questions fréquentes.</p>
+
+      <h4>Sommaire</h4>
+      <ul>
+        <li><a href="#" class="toggle-section" data-section="add-prompt">Ajouter un prompt</a></li>
+        <li><a href="#" class="toggle-section" data-section="use-prompt">Utiliser un prompt</a></li>
+        <li><a href="#" class="toggle-section" data-section="scrape-urls">Scraper des URLs</a></li>
+        <li><a href="#" class="toggle-section" data-section="local-files">Fichiers locaux</a></li>
+        <li><a href="#" class="toggle-section" data-section="manage-prompts">Gérer les prompts</a></li>
+        <li><a href="#" class="toggle-section" data-section="backup">Sauvegarde & Restauration</a></li>
+        <li><a href="#" class="toggle-section" data-section="navigation">Navigation persistante</a></li>
+        <li><a href="#" class="toggle-section" data-section="faq">FAQ</a></li>
+      </ul>
+
+      <div id="add-prompt" class="tutorial-section">
+        <h4>Ajouter un prompt</h4>
+        <ol>
+          <li>Allez dans "Ajouter un prompt".</li>
+          <li>Remplissez le nom, le template, la description.</li>
+          <li>Validez pour sauvegarder.</li>
+        </ol>
+        <p>Vous pouvez importer/exporter des prompts en JSON pour les partager ou les sauvegarder.</p>
+      </div>
+
+      <div id="use-prompt" class="tutorial-section">
+        <h4>Utiliser un prompt</h4>
+        <ol>
+          <li>Allez dans "Utilisation".</li>
+          <li>Sélectionnez le prompt et l'IA (ChatGPT, Gemini, Perplexity, NoteBookLM).</li>
+          <li>Remplissez les champs et validez.</li>
+        </ol>
+        <ul>
+          <li><strong>ChatGPT :</strong> Chat temporaire et nouvel onglet disponibles.</li>
+          <li><strong>Gemini/Perplexity :</strong> Nouvel onglet uniquement.</li>
+          <li><strong>NoteBookLM :</strong> Pas de scraping ni chat temporaire.</li>
+        </ul>
+      </div>
+
+      <div id="scrape-urls" class="tutorial-section">
+        <h4>Scraper des URLs</h4>
+        <ol>
+          <li>Ajoutez des URLs dans la section dédiée.</li>
+          <li>Utilisez [URL1], [URL2], etc. dans votre prompt.</li>
+          <li>Validez pour lancer le scraping automatique.</li>
+        </ol>
+        <ul>
+          <li>Contournement automatique des cookies/popups.</li>
+          <li>Extraction intelligente (titres, paragraphes, listes).</li>
+          <li>Compteur de caractères intégré.</li>
+          <li>Persistance des URLs et contenus scrapés.</li>
+        </ul>
+        <p><strong>Conseils :</strong> Utilisez des URLs complètes, limitez à 5-6 URLs, le contenu est conservé jusqu'à modification.</p>
+      </div>
+
+      <div id="local-files" class="tutorial-section">
+        <h4>Fichiers locaux</h4>
+        <ol>
+          <li>Cliquez sur "Ajouter des fichiers" dans Utilisation.</li>
+          <li>Sélectionnez un ou plusieurs fichiers textuels (.txt, .py, .js, .md, etc.).</li>
+          <li>Utilisez [FILE1], [FILE2], etc. dans votre prompt.</li>
+        </ol>
+        <ul>
+          <li>Fichiers textuels uniquement (max 10MB par fichier).</li>
+          <li>Extensions acceptées : .txt, .csv, .c, .cpp, .java, .py, .js, .html, .css, .json, .md, etc.</li>
+          <li>Les fichiers binaires (.exe, .pdf, .docx, images, vidéos) sont refusés.</li>
+          <li>Le contenu est lu côté navigateur (pas d'upload vers un serveur).</li>
+          <li>Possibilité de résumer les fichiers dans "Gestion des sources".</li>
+        </ul>
+        <p><strong>Conseils :</strong> Utilisez les fichiers pour inclure du code source, de la documentation, ou tout contenu textuel dans vos prompts.</p>
+      </div>
+
+      <div id="manage-prompts" class="tutorial-section">
+        <h4>Gérer les prompts</h4>
+        <ol>
+          <li>Section "Prompts existants" : modifiez, supprimez, réorganisez vos prompts.</li>
+          <li>Import/export de prompts possible en JSON.</li>
+        </ol>
+      </div>
+
+      <div id="backup" class="tutorial-section">
+        <h4>Sauvegarde & Restauration</h4>
+        <ol>
+          <li>Allez dans Préférences &gt; Général.</li>
+          <li>Cliquez sur "Exporter toutes les données" pour sauvegarder tout (prompts, préférences, clé API, sources, navigation, etc.).</li>
+          <li>Cliquez sur "Importer des données" pour restaurer depuis un fichier exporté.</li>
+        </ol>
+        <p><strong>Attention :</strong> L'import remplace toutes vos données actuelles. Faites toujours un export avant !</p>
+      </div>
+
+      <div id="navigation" class="tutorial-section">
+        <h4>Navigation persistante</h4>
+        <ul>
+          <li>La dernière page et l'onglet actif sont mémorisés.</li>
+          <li>Quand vous rouvrez l'extension, vous revenez là où vous étiez.</li>
+          <li>Le scroll et la position sont restaurés automatiquement.</li>
+        </ul>
+      </div>
+
+      <div id="faq" class="tutorial-section">
+        <h4>FAQ - Questions fréquentes</h4>
+        <ul>
+          <li><strong>Comment sauvegarder mes données ?</strong><br>Utilisez l'export dans Préférences &gt; Général.</li>
+          <li><strong>Comment restaurer sur un autre PC ?</strong><br>Importez le fichier exporté dans Préférences &gt; Général.</li>
+          <li><strong>Mes prompts sont-ils perdus si je désinstalle ?</strong><br>Oui, sauf si vous avez fait un export avant.</li>
+          <li><strong>La clé API est-elle sauvegardée ?</strong><br>Oui, elle est incluse dans l'export.</li>
+          <li><strong>Le scraping ne marche pas sur certains sites ?</strong><br>Certains sites sont protégés ou trop complexes à scraper.</li>
+          <li><strong>Comment réinitialiser les prompts ?</strong><br>Utilisez le bouton "Réinitialiser aux prompts par défaut" dans Résumé IA.</li>
+          <li><strong>La navigation ne se souvient pas de ma page ?</strong><br>Vérifiez que l'extension a bien accès au stockage local.</li>
+          <li><strong>Quels types de fichiers puis-je uploader ?</strong><br>Uniquement des fichiers textuels : .txt, .py, .js, .md, .csv, .json, .xml, etc. Les binaires sont refusés.</li>
+          <li><strong>Mes fichiers uploadés sont-ils envoyés sur un serveur ?</strong><br>Non, tout est lu localement dans votre navigateur. Aucun upload distant.</li>
+          <li><strong>Comment résumer un fichier ?</strong><br>Allez dans Gestion des sources &gt; Fichiers locaux, et utilisez le bouton de résumé.</li>
+          <li><strong>Comment contacter le support ?</strong><br>Voir la page GitHub ou contactez le développeur via le store.</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024-2025 Pibaps. Tous droits réservés.</p>
+    </footer>
+  </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script src="/js/tutorial.js"></script>
+</body>
+</html>

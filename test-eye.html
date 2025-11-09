@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test - Œil animé</title>
+  <style>
+    body {
+      margin: 40px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e8e8e8;
+    }
+
+    :root {
+      --eye-size: 40px;
+      --pupil-max: 8px;
+      --pupil-scale: 1;
+      --dx: 0px;
+      --dy: 0px;
+      --secondary-color: #1a1a1a;
+      --bg-secondary: #1a1a1a;
+      --bg-tertiary: #2a2a2a;
+      --border-color: #2a2a2a;
+      --border-radius: 8px;
+      --text-color: #e8e8e8;
+    }
+
+    .api-key-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input {
+      width: 450px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      font-size: 14px;
+      background-color: var(--secondary-color);
+      color: var(--text-color);
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #4a90e2;
+      background-color: rgba(74, 144, 226, 0.05);
+    }
+
+    .eye {
+      position: relative;
+      width: var(--eye-size);
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      border: 1px solid rgba(74, 144, 226, 0.3);
+      background: radial-gradient(circle at 30% 30%, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%);
+      box-shadow: 0 2px 8px rgba(0,0,0,.2), inset 0 1px 3px rgba(255,255,255,.3);
+      padding: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      align-self: flex-start;
+      margin-top: 6px;
+    }
+
+    .eyeball {
+      position: relative;
+      width: 80%;
+      height: 80%;
+      border-radius: 50%;
+      background: radial-gradient(70% 70% at 50% 50%, #7fb5ff 0%, #2d6cdf 70%, #1f4fb4 100%);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,.2);
+      overflow: hidden;
+    }
+
+    .iris {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .pupil {
+      width: 48%;
+      height: 48%;
+      border-radius: 50%;
+      background: radial-gradient(80% 80% at 40% 35%, #121212 0%, #000 60%);
+      transform: translate(var(--dx), var(--dy)) scale(var(--pupil-scale));
+      transition: transform 120ms cubic-bezier(.2,.7,.2,1);
+      will-change: transform;
+    }
+
+    .shine {
+      position: absolute;
+      top: 16%;
+      left: 22%;
+      width: 22%;
+      height: 22%;
+      border-radius: 50%;
+      background: radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.4) 85%, transparent 100%);
+      filter: blur(.4px);
+      pointer-events: none;
+    }
+
+    .lid {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 52%;
+      background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 30%, #94a3b8 70%, #64748b 100%);
+      box-shadow: 0 1px 3px rgba(0,0,0,.15), inset 0 1px 1px rgba(255,255,255,.2);
+      z-index: 2;
+      transition: transform 250ms ease, border-radius 250ms ease;
+    }
+
+    .lid.top {
+      top: 0;
+      border-bottom-left-radius: 50%;
+      border-bottom-right-radius: 50%;
+      transform: translateY(-100%);
+    }
+
+    .lid.bottom {
+      bottom: 0;
+      border-top-left-radius: 50%;
+      border-top-right-radius: 50%;
+      transform: translateY(100%);
+    }
+
+    .eye.blink .lid.top { transform: translateY(0); }
+    .eye.blink .lid.bottom { transform: translateY(0); }
+
+    .eye.wink .lid.top { transform: translateY(20%); }
+    .eye.wink .lid.bottom { transform: translateY(40%); }
+
+    #gemini-api-key:focus + .eye .pupil {
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.25);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pupil, .lid, .eye, .eyeball { transition: none !important; }
+      .eye.blink .lid.top,
+      .eye.blink .lid.bottom,
+      .eye.wink .lid.top,
+      .eye.wink .lid.bottom { transform: none !important; }
+    }
+
+    .demo {
+      max-width: 600px;
+      margin: 40px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 30px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .help-text {
+      display: block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+  <div class="demo">
+    <h1>Test de l'œil animé</h1>
+    <label for="gemini-api-key">Clé API Gemini :</label>
+    <div class="api-key-wrap">
+      <input type="password" id="gemini-api-key" placeholder="Entrez votre clé API Gemini" autocomplete="off">
+      <button id="eyeButton" class="eye" type="button"
+              aria-label="Afficher la clé API"
+              aria-pressed="false" title="Afficher/masquer la clé API">
+        <div class="eyeball">
+          <div class="iris">
+            <div class="pupil"></div>
+          </div>
+          <div class="shine"></div>
+        </div>
+        <div class="lid top" aria-hidden="true"></div>
+        <div class="lid bottom" aria-hidden="true"></div>
+      </button>
+    </div>
+    <small class="help-text">Déplacez votre souris pour voir l'œil vous suivre. Cliquez pour afficher/masquer la clé.</small>
+  </div>
+
+  <script>
+    (function () {
+      const input = document.getElementById('gemini-api-key');
+      const eye = document.getElementById('eyeButton');
+      const pupil = eye.querySelector('.pupil');
+
+      let center = { x: 0, y: 0 };
+      let reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function updateCenter() {
+        const r = eye.getBoundingClientRect();
+        center.x = r.left + r.width / 2;
+        center.y = r.top + r.height / 2;
+      }
+      updateCenter();
+      window.addEventListener('resize', updateCenter);
+      window.addEventListener('scroll', updateCenter, { passive: true });
+
+      function movePupil(clientX, clientY) {
+        const dx = clientX - center.x;
+        const dy = clientY - center.y;
+        const angle = Math.atan2(dy, dx);
+        const dist = Math.hypot(dx, dy);
+        const max = parseFloat(getComputedStyle(document.documentElement)
+                     .getPropertyValue('--pupil-max')) || 12;
+        const m = Math.min(dist, max);
+        const tx = Math.cos(angle) * m;
+        const ty = Math.sin(angle) * m;
+        eye.style.setProperty('--dx', `${tx}px`);
+        eye.style.setProperty('--dy', `${ty}px`);
+      }
+
+      function onPointerMove(e) {
+        if (reduceMotion) return;
+        const x = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+        const y = e.clientY ?? (e.touches && e.touches[0]?.clientY);
+        if (x != null && y != null) movePupil(x, y);
+      }
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+      window.addEventListener('pointerleave', () => {
+        eye.style.setProperty('--dx', '0px');
+        eye.style.setProperty('--dy', '0px');
+      });
+
+      eye.addEventListener('click', () => {
+        const isHidden = input.type === 'password';
+        input.type = isHidden ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', String(isHidden));
+        eye.setAttribute('aria-label', isHidden ? 'Masquer la clé API' : 'Afficher la clé API');
+        eye.title = isHidden ? 'Masquer la clé API' : 'Afficher la clé API';
+        eye.classList.add('wink');
+        setTimeout(() => eye.classList.remove('wink'), 250);
+      });
+
+      let blinkTimer = null;
+      function scheduleBlink() {
+        if (reduceMotion) return;
+        const next = 2000 + Math.random() * 4000;
+        blinkTimer = setTimeout(() => {
+          eye.classList.add('blink');
+          setTimeout(() => {
+            eye.classList.remove('blink');
+            scheduleBlink();
+          }, 250);
+        }, next);
+      }
+      scheduleBlink();
+
+      const ro = new ResizeObserver(updateCenter);
+      ro.observe(eye);
+    })();
+  </script>
+</body>
+</html>

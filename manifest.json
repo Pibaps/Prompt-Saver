@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Prompt-Saver",
+  "version": "0.6.1",
+  "description": "Enregistrez vos prompts pour diverses IA, y compris ChatGPT, NoteBookLM, Gemini et Perplexity. Gagnez du temps en sauvegardant vos prompts préférés et en les utilisant facilement.",
+  "permissions": ["storage", "scripting", "tabs"], 
+  "host_permissions": ["https://chatgpt.com/*", "https://notebooklm.google.com/*", "https://gemini.google.com/*", "https://www.perplexity.ai/*", "http://*/*", "https://*/*"],
+  "action": {
+    "default_popup": "/html/usage.html",
+    "default_icon": {
+      "16": "img/16.png",
+      "32": "img/32.png",
+      "48": "img/48.png",
+      "192": "img/192.png"
+    }
+  },
+  "background": {
+    "service_worker": "/js/background.js",
+    "type": "module"
+  },
+  "icons": {
+    "16": "img/16.png",
+    "32": "img/32.png",
+    "48": "img/48.png",
+    "192": "img/192.png"
+  },
+  "author": "Pibaps"
+}

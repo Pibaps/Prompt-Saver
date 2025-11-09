@@ -1,0 +1,75 @@
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Définitions des dégradés -->
+  <defs>
+    <!-- Dégradé principal de l'orbe -->
+    <radialGradient id="orbGradient" cx="0.3" cy="0.3">
+      <stop offset="0%" style="stop-color:#5ba3ff;stop-opacity:1" />
+      <stop offset="30%" style="stop-color:#4a90e2;stop-opacity:1" />
+      <stop offset="60%" style="stop-color:#3b5998;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1a2e;stop-opacity:1" />
+    </radialGradient>
+    
+    <!-- Dégradé pour les facettes -->
+    <linearGradient id="facetGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#7c3aed;stop-opacity:0.6" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:0.3" />
+    </linearGradient>
+    
+    <linearGradient id="facetGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#4a90e2;stop-opacity:0.7" />
+      <stop offset="100%" style="stop-color:#1e3a8a;stop-opacity:0.4" />
+    </linearGradient>
+    
+    <!-- Brillance -->
+    <radialGradient id="shineGradient" cx="0.3" cy="0.25">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.8" />
+      <stop offset="50%" style="stop-color:#a5d8ff;stop-opacity:0.3" />
+      <stop offset="100%" style="stop-color:#4a90e2;stop-opacity:0" />
+    </radialGradient>
+    
+    <!-- Ombre interne -->
+    <radialGradient id="shadowGradient" cx="0.5" cy="0.5">
+      <stop offset="70%" style="stop-color:#000000;stop-opacity:0" />
+      <stop offset="100%" style="stop-color:#000000;stop-opacity:0.5" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Fond -->
+  <rect width="192" height="192" fill="#0a0a0a"/>
+  
+  <!-- Ombre portée -->
+  <ellipse cx="96" cy="168" rx="58" ry="14" fill="#000000" opacity="0.3"/>
+  
+  <!-- Corps principal de l'orbe -->
+  <circle cx="96" cy="96" r="76" fill="url(#orbGradient)"/>
+  
+  <!-- Facettes de la pierre précieuse -->
+  <path d="M 96 20 L 134 58 L 96 96 Z" fill="url(#facetGradient1)" opacity="0.6"/>
+  <path d="M 96 20 L 58 58 L 96 96 Z" fill="url(#facetGradient2)" opacity="0.5"/>
+  <path d="M 96 96 L 152 76 L 134 134 Z" fill="url(#facetGradient1)" opacity="0.4"/>
+  <path d="M 96 96 L 40 76 L 58 134 Z" fill="url(#facetGradient2)" opacity="0.4"/>
+  <path d="M 96 96 L 96 172 L 134 134 Z" fill="#1a1a2e" opacity="0.3"/>
+  <path d="M 96 96 L 96 172 L 58 134 Z" fill="#0a0a1a" opacity="0.4"/>
+  
+  <!-- Facettes supplémentaires pour plus de détails -->
+  <path d="M 96 20 L 115 39 L 96 58 Z" fill="#a5d8ff" opacity="0.3"/>
+  <path d="M 96 20 L 77 39 L 96 58 Z" fill="#7c3aed" opacity="0.2"/>
+  
+  <!-- Reflets et brillance -->
+  <ellipse cx="77" cy="62" rx="29" ry="38" fill="url(#shineGradient)" opacity="0.7"/>
+  <ellipse cx="67" cy="52" rx="14" ry="19" fill="#ffffff" opacity="0.6"/>
+  
+  <!-- Ombre interne pour la profondeur -->
+  <circle cx="96" cy="96" r="76" fill="url(#shadowGradient)"/>
+  
+  <!-- Contour subtil -->
+  <circle cx="96" cy="96" r="76" fill="none" stroke="#0f172a" stroke-width="2" opacity="0.8"/>
+  
+  <!-- Points de lumière supplémentaires -->
+  <circle cx="120" cy="77" r="7" fill="#ffffff" opacity="0.8"/>
+  <circle cx="62" cy="48" r="5" fill="#a5d8ff" opacity="0.9"/>
+  <circle cx="105" cy="65" r="3" fill="#ffffff" opacity="0.7"/>
+  
+  <!-- Reflets secondaires -->
+  <path d="M 85 50 Q 75 55 80 65" stroke="#ffffff" stroke-width="2" fill="none" opacity="0.4" stroke-linecap="round"/>
+</svg>

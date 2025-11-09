@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des sources</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body class="sources-page">
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link active" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content">
+    <h3><i class="fas fa-database"></i> Gestion des sources</h3>
+
+    <!-- Onglets pour les sources -->
+    <div class="sources-tabs">
+      <button class="tab-button active" data-tab="scraped">
+        <i class="fas fa-spider"></i> Sources scrapées
+      </button>
+      <button class="tab-button" data-tab="files">
+        <i class="fas fa-file-alt"></i> Fichiers locaux
+      </button>
+      <button class="tab-button" data-tab="text">
+        <i class="fas fa-edit"></i> Texte libre
+      </button>
+    </div>
+
+    <!-- Contenu des onglets -->
+    <div class="tab-content">
+      <!-- Onglet Sources scrapées -->
+      <div id="scraped-tab" class="tab-pane active">
+        <div class="refresh-section">
+          <button id="refresh-sources-btn" class="btn-secondary" title="Rafraîchir les sources">
+            <i class="fas fa-sync-alt"></i> Rafraîchir
+          </button>
+        </div>
+
+        <!-- Section Résumé -->
+        <section class="summary-section">
+            <h4><i class="fas fa-file-alt"></i> Résumé des sources scrapées</h4>
+            <div class="summary-global-controls">
+              <div class="summary-prompt-selector">
+                <label for="global-summary-prompt">Prompt de résumé:</label>
+                <select id="global-summary-prompt">
+                  <option value="">Sélectionner un prompt...</option>
+                </select>
+              </div>
+              <button id="summarize-all-btn" class="btn-primary" title="Générer un résumé pour toutes les sources">
+                <i class="fas fa-magic"></i> Tout résumer
+              </button>
+              <button id="clear-all-summaries-btn" class="clear-btn" title="Effacer tous les résumés générés">
+                <i class="fas fa-trash"></i> Effacer les résumés
+              </button>
+              <div id="summary-progress" class="summary-progress"></div>
+            </div>
+            <div id="summary-sources-list" class="summary-sources-list">
+              <!-- Résumés par source -->
+            </div>
+          </section>
+
+          <h4><i class="fas fa-spider"></i> Compression des sources scrapées</h4>
+
+        <div class="scraped-sources-section">
+          <div class="sources-controls">
+            <select id="global-compression-level">
+              <option value="NONE">Aucune compression</option>
+              <option value="LIGHT">Compression légère (70%)</option>
+              <option value="MEDIUM" selected>Compression moyenne (50%)</option>
+              <option value="AGGRESSIVE">Compression agressive (30%)</option>
+              <option value="AUTO">Compression automatique</option>
+            </select>
+            <button id="apply-global-compression-btn" class="compress-btn">
+              <i class="fas fa-compress"></i> Appliquer à tout
+            </button>
+            <button id="reset-compression-btn" class="clear-btn">
+              <i class="fas fa-undo"></i> Réinitialiser
+            </button>
+          </div>
+
+          <div id="scraped-sources-list" class="scraped-sources-list">
+            <!-- Les sources scrapées apparaîtront ici -->
+            <div class="no-sources">
+              <i class="fas fa-info-circle"></i>
+              <p>Aucune source scrapée. Allez dans "Utilisation" pour scraper des URLs.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet Fichiers locaux -->
+      <div id="files-tab" class="tab-pane">
+        <div class="refresh-section">
+          <button id="refresh-files-btn" class="btn-secondary" title="Rafraîchir les fichiers">
+            <i class="fas fa-sync-alt"></i> Rafraîchir
+          </button>
+        </div>
+
+        <!-- Section Résumé des fichiers -->
+        <section class="summary-section">
+          <h4><i class="fas fa-file-alt"></i> Résumé des fichiers locaux</h4>
+          <div class="summary-global-controls">
+            <div class="summary-prompt-selector">
+              <label for="files-summary-prompt">Prompt de résumé:</label>
+              <select id="files-summary-prompt">
+                <option value="">Sélectionner un prompt...</option>
+              </select>
+            </div>
+            <button id="summarize-all-files-btn" class="btn-primary" title="Générer un résumé pour tous les fichiers">
+              <i class="fas fa-magic"></i> Tout résumer
+            </button>
+            <button id="clear-all-files-summaries-btn" class="clear-btn" title="Effacer tous les résumés générés">
+              <i class="fas fa-trash"></i> Effacer les résumés
+            </button>
+            <div id="files-summary-progress" class="summary-progress"></div>
+          </div>
+          <div id="files-sources-list" class="summary-sources-list">
+            <!-- Résumés par fichier -->
+          </div>
+        </section>
+
+        <h4><i class="fas fa-file-alt"></i> Gestion des fichiers</h4>
+
+        <div class="files-section">
+          <div id="files-list" class="files-list">
+            <!-- Les fichiers uploadés apparaîtront ici -->
+            <div class="no-sources">
+              <i class="fas fa-info-circle"></i>
+              <p>Aucun fichier uploadé. Allez dans "Utilisation" pour ajouter des fichiers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Onglet Texte libre -->
+      <div id="text-tab" class="tab-pane">
+        <h4><i class="fas fa-edit"></i> Compression de texte libre</h4>
+
+        <div class="text-compression-section">
+          <div class="compression-controls">
+            <select id="text-compression-level">
+              <option value="NONE">Aucune compression</option>
+              <option value="LIGHT">Compression légère (70%)</option>
+              <option value="MEDIUM" selected>Compression moyenne (50%)</option>
+              <option value="AGGRESSIVE">Compression agressive (30%)</option>
+              <option value="AUTO">Compression automatique</option>
+            </select>
+            <button id="compress-text-btn" class="compress-btn">
+              <i class="fas fa-compress"></i> Compresser
+            </button>
+          </div>
+
+          <div class="compression-input-container">
+            <textarea id="text-compression-input" rows="6" placeholder="Collez ici le texte à compresser..."></textarea>
+            <div class="compression-stats">
+              <span id="text-input-char-count">0 caractères</span>
+            </div>
+          </div>
+
+          <div id="text-compression-output-container" class="compression-output-container" style="display: none;">
+            <label>Résultat compressé :</label>
+            <textarea id="text-compression-output" rows="6" readonly></textarea>
+            <div class="compression-output-actions">
+              <div class="compression-stats">
+                <span id="text-output-char-count">0 caractères</span>
+                <span id="text-compression-ratio">(0% de réduction)</span>
+              </div>
+              <button id="copy-text-compressed-btn" class="copy-btn">
+                <i class="fas fa-copy"></i> Copier
+              </button>
+              <button id="clear-text-compression-btn" class="clear-btn">
+                <i class="fas fa-trash"></i> Effacer
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h4><i class="fas fa-file-alt"></i> Résumé de texte libre</h4>
+
+        <div class="text-summary-section">
+          <div class="summary-controls">
+            <div class="summary-prompt-selector">
+              <label for="text-summary-prompt">Prompt de résumé:</label>
+              <select id="text-summary-prompt">
+                <option value="">Sélectionner un prompt...</option>
+              </select>
+            </div>
+            <button id="summarize-text-btn" class="btn-primary">
+              <i class="fas fa-magic"></i> Résumer
+            </button>
+          </div>
+
+          <div class="summary-input-container">
+            <textarea id="text-summary-input" rows="6" placeholder="Collez ici le texte à résumer..."></textarea>
+            <div class="summary-stats">
+              <span id="text-summary-input-char-count">0 caractères</span>
+            </div>
+          </div>
+
+          <div id="text-summary-output-container" class="summary-output-container" style="display: none;">
+            <label>Résumé généré :</label>
+            <textarea id="text-summary-output" rows="6" readonly></textarea>
+            <div class="summary-output-actions">
+              <button id="copy-text-summary-btn" class="copy-btn">
+                <i class="fas fa-copy"></i> Copier
+              </button>
+              <button id="clear-text-summary-btn" class="clear-btn">
+                <i class="fas fa-trash"></i> Effacer
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024-2025 Pibaps. Tous droits réservés.</p>
+    </footer>
+  </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/sources.js"></script>
+</body>
+</html>

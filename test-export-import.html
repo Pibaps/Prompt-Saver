@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Test - Export/Import Données</title>
+  <style>
+    body {
+      margin: 40px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e8e8e8;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      color: #4a90e2;
+      margin-bottom: 30px;
+    }
+
+    .section {
+      background: #1a1a1a;
+      padding: 24px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border: 1px solid #2a2a2a;
+    }
+
+    .info {
+      background: rgba(74, 144, 226, 0.1);
+      border: 1px solid rgba(74, 144, 226, 0.3);
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .warning {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 16px;
+      border-radius: 8px;
+      margin: 20px 0;
+      color: #f59e0b;
+    }
+
+    .btn {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #4a90e2;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5ba3ff;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #60a5fa;
+      transform: translateY(-1px);
+    }
+
+    .data-preview {
+      background: #0f0f0f;
+      border: 1px solid #2a2a2a;
+      border-radius: 8px;
+      padding: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .key {
+      color: #60a5fa;
+    }
+
+    .string {
+      color: #34d399;
+    }
+
+    .number {
+      color: #f59e0b;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    code {
+      background: #2a2a2a;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔄 Test Export/Import - Données Utilisateur</h1>
+
+    <div class="info">
+      <h3>📋 Que contient un export complet ?</h3>
+      <ul>
+        <li><strong>Prompts personnalisés</strong> - Tous vos prompts créés</li>
+        <li><strong>Prompts de résumé</strong> - Configuration des résumés IA</li>
+        <li><strong>Clé API Gemini</strong> - Si elle est sauvegardée</li>
+        <li><strong>Préférences générales</strong> - Thème, sidebar, etc.</li>
+        <li><strong>Sources sauvegardées</strong> - URLs et configurations</li>
+        <li><strong>Persistance navigation</strong> - Onglets et positions</li>
+        <li><strong>Cache compression</strong> - Données de compression</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3>📤 Export des données</h3>
+      <p>Télécharge un fichier JSON contenant toutes vos données.</p>
+      <button id="export-btn" class="btn btn-primary">
+        📥 Exporter toutes les données
+      </button>
+      <div id="export-status"></div>
+    </div>
+
+    <div class="section">
+      <h3>📥 Import des données</h3>
+      <div class="warning">
+        <strong>⚠️ Attention :</strong> L'import remplacera TOUTES vos données actuelles !
+      </div>
+      <button id="import-btn" class="btn btn-secondary">
+        📤 Importer des données
+      </button>
+      <input type="file" id="import-input" accept=".json">
+      <div id="import-status"></div>
+    </div>
+
+    <div class="section">
+      <h3>🔍 Aperçu des données actuelles</h3>
+      <p>Voici un aperçu de ce qui serait exporté :</p>
+      <button id="preview-btn" class="btn btn-primary">
+        👁️ Prévisualiser les données
+      </button>
+      <div id="data-preview" class="data-preview" style="display: none;"></div>
+    </div>
+
+    <div class="section">
+      <h3>🧪 Tests rapides</h3>
+      <p>Ajoutez des données de test pour voir le système en action :</p>
+      <button id="add-test-data-btn" class="btn btn-secondary">
+        ➕ Ajouter des données de test
+      </button>
+      <button id="clear-all-btn" class="btn" style="background: #ef4444; color: white;">
+        🗑️ Vider toutes les données
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Simuler chrome.storage pour le test
+    if (typeof chrome === 'undefined' || !chrome.storage) {
+      window.chrome = {
+        storage: {
+          local: {
+            get: async (keys) => {
+              const result = {};
+              if (keys === null) {
+                // Récupérer toutes les clés
+                for (let i = 0; i < localStorage.length; i++) {
+                  const key = localStorage.key(i);
+                  const value = localStorage.getItem(key);
+                  if (value) {
+                    try {
+                      result[key] = JSON.parse(value);
+                    } catch (e) {
+                      result[key] = value;
+                    }
+                  }
+                }
+              } else if (Array.isArray(keys)) {
+                keys.forEach(key => {
+                  const value = localStorage.getItem(key);
+                  if (value) {
+                    try {
+                      result[key] = JSON.parse(value);
+                    } catch (e) {
+                      result[key] = value;
+                    }
+                  }
+                });
+              } else if (typeof keys === 'object') {
+                Object.keys(keys).forEach(key => {
+                  const value = localStorage.getItem(key);
+                  try {
+                    result[key] = value ? JSON.parse(value) : keys[key];
+                  } catch (e) {
+                    result[key] = value || keys[key];
+                  }
+                });
+              }
+              return result;
+            },
+            set: async (items) => {
+              Object.keys(items).forEach(key => {
+                localStorage.setItem(key, JSON.stringify(items[key]));
+              });
+            },
+            clear: async () => {
+              localStorage.clear();
+            }
+          }
+        }
+      };
+    }
+
+    // Fonctions d'export/import (copiées du fichier preferences.js)
+    async function exportAllUserData() {
+      try {
+        const allData = await chrome.storage.local.get(null);
+        
+        const exportData = {
+          exportInfo: {
+            extensionName: 'Prompt Saver',
+            exportDate: new Date().toISOString(),
+            version: '1.0.0'
+          },
+          userData: allData
+        };
+
+        const dataStr = JSON.stringify(exportData, null, 2);
+        const dataBlob = new Blob([dataStr], { type: 'application/json' });
+        
+        const now = new Date();
+        const dateStr = now.toISOString().split('T')[0];
+        const timeStr = now.toTimeString().split(' ')[0].replace(/:/g, '-');
+        const filename = `prompt-saver-backup-${dateStr}-${timeStr}.json`;
+        
+        const url = URL.createObjectURL(dataBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        document.getElementById('export-status').innerHTML = 
+          '<div style="color: #34d399; margin-top: 10px;">✅ Export terminé ! Fichier téléchargé.</div>';
+        
+      } catch (error) {
+        document.getElementById('export-status').innerHTML = 
+          '<div style="color: #ef4444; margin-top: 10px;">❌ Erreur: ' + error.message + '</div>';
+      }
+    }
+
+    async function handleDataImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.name.endsWith('.json')) {
+        alert('❌ Veuillez sélectionner un fichier JSON.');
+        return;
+      }
+
+      const confirmImport = confirm('⚠️ Cette action remplacera toutes vos données actuelles. Continuer ?');
+      if (!confirmImport) {
+        event.target.value = '';
+        return;
+      }
+
+      try {
+        const fileContent = await readFileAsText(file);
+        const importData = JSON.parse(fileContent);
+        
+        if (!importData.exportInfo || !importData.userData) {
+          throw new Error('Format de fichier invalide.');
+        }
+
+        await chrome.storage.local.clear();
+        await chrome.storage.local.set(importData.userData);
+        
+        const exportDate = new Date(importData.exportInfo.exportDate).toLocaleString('fr-FR');
+        document.getElementById('import-status').innerHTML = 
+          `<div style="color: #34d399; margin-top: 10px;">✅ Import réussi ! Données du ${exportDate}</div>`;
+        
+      } catch (error) {
+        document.getElementById('import-status').innerHTML = 
+          '<div style="color: #ef4444; margin-top: 10px;">❌ Erreur: ' + error.message + '</div>';
+      }
+      
+      event.target.value = '';
+    }
+
+    function readFileAsText(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => resolve(e.target.result);
+        reader.onerror = (e) => reject(new Error('Erreur lecture fichier'));
+        reader.readAsText(file);
+      });
+    }
+
+    // Prévisualisation des données
+    async function previewData() {
+      const allData = await chrome.storage.local.get(null);
+      const preview = document.getElementById('data-preview');
+      
+      if (Object.keys(allData).length === 0) {
+        preview.innerHTML = '<div style="color: #9ca3af;">Aucune donnée trouvée. Ajoutez des données de test !</div>';
+      } else {
+        preview.innerHTML = '<pre>' + JSON.stringify(allData, null, 2) + '</pre>';
+      }
+      
+      preview.style.display = 'block';
+    }
+
+    // Ajouter des données de test
+    async function addTestData() {
+      const testData = {
+        'test-prompt': {
+          id: 'test-1',
+          name: 'Test Prompt',
+          prompt: 'Ceci est un prompt de test: {texte}',
+          description: 'Prompt de démonstration'
+        },
+        'gemini-api-key': 'sk-test-key-example',
+        'theme': 'dark',
+        'sidebarCollapsed': false,
+        'test-sources': [
+          { url: 'https://example.com', name: 'Site de test' }
+        ]
+      };
+
+      await chrome.storage.local.set(testData);
+      alert('✅ Données de test ajoutées !');
+    }
+
+    // Vider toutes les données
+    async function clearAllData() {
+      if (confirm('⚠️ Supprimer toutes les données ?')) {
+        await chrome.storage.local.clear();
+        alert('🗑️ Toutes les données ont été supprimées !');
+        document.getElementById('data-preview').style.display = 'none';
+      }
+    }
+
+    // Event listeners
+    document.getElementById('export-btn').addEventListener('click', exportAllUserData);
+    document.getElementById('import-btn').addEventListener('click', () => {
+      document.getElementById('import-input').click();
+    });
+    document.getElementById('import-input').addEventListener('change', handleDataImport);
+    document.getElementById('preview-btn').addEventListener('click', previewData);
+    document.getElementById('add-test-data-btn').addEventListener('click', addTestData);
+    document.getElementById('clear-all-btn').addEventListener('click', clearAllData);
+  </script>
+</body>
+</html>

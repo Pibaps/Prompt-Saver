@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Modifier un prompt</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content">
+    <h3>Modifier un prompt</h3>
+    <div class="form-group">
+      <label for="edit-prompt-id">ID du prompt :</label><br>
+      <input type="text" id="edit-prompt-id" placeholder="ID du prompt" readonly>
+    </div>
+    <div class="form-group">
+      <label for="edit-prompt-label">Label du prompt :</label><br>
+      <input type="text" id="edit-prompt-label" placeholder="Label du prompt">
+    </div>
+    <div class="form-group">
+      <label for="edit-prompt-model">Modèle du prompt :</label><br>
+      <textarea id="edit-prompt-model" rows="4" cols="40" placeholder="Modèle du prompt"></textarea>
+    </div>
+    <button id="save-prompt-btn">Sauvegarder le prompt</button>
+  </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/services/scraper/index.js"></script>
+  <script type="module" src="/js/popup/index.js"></script>
+</body>
+</html>

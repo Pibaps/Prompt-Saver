@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
       });
     });
+
+    await loadUtilsReference();
   });
 
 // Load and apply global preferences (theme and sidebar state)
@@ -81,5 +83,56 @@ function initializeSidebarToggle() {
         console.error('Error saving sidebar collapsed state:', e);
       }
     });
+  }
+}
+
+async function loadUtilsReference() {
+  const textarea = document.getElementById('utils-reference-content');
+  if (!textarea) {
+    return;
+  }
+
+  const copyBtn = document.getElementById('copy-utils-btn');
+  const downloadLink = document.getElementById('download-utils-link');
+  const errorEl = document.getElementById('utils-reference-error');
+
+  try {
+    const url = chrome.runtime.getURL('/data/utils-reference.txt');
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`Erreur ${response.status}`);
+    }
+
+    const referenceText = await response.text();
+    textarea.value = referenceText;
+
+    if (downloadLink) {
+      downloadLink.href = url;
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(referenceText);
+          copyBtn.classList.add('copied');
+          const originalLabel = copyBtn.textContent;
+          copyBtn.textContent = 'Copie !';
+          setTimeout(() => {
+            copyBtn.textContent = originalLabel;
+            copyBtn.classList.remove('copied');
+          }, 1200);
+        } catch (clipboardError) {
+          console.error('Impossible de copier la reference UTILS:', clipboardError);
+          if (errorEl) {
+            errorEl.textContent = 'Copie impossible, veuillez copier le texte manuellement.';
+          }
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Erreur lors du chargement de la reference UTILS:', error);
+    if (errorEl) {
+      errorEl.textContent = 'Impossible de charger la reference UTILS. Verifiez les fichiers de l\'extension.';
+    }
   }
 }

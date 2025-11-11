@@ -3400,6 +3400,46 @@ body.light-theme {
     color: var(--text-secondary);
 }
 
+/* UTILS reference section */
+.utils-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.utils-reference-text {
+    width: 100%;
+    min-height: 260px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    background-color: var(--bg-tertiary);
+    color: var(--text-color);
+    padding: 12px;
+    resize: vertical;
+    font-family: "Fira Code", "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.utils-reference-error {
+    color: #ef4444;
+    font-size: 13px;
+    margin-top: 8px;
+}
+
+.utils-reference-example {
+    background-color: var(--bg-tertiary);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 10px 12px;
+    font-family: "Fira Code", "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    margin-top: 8px;
+    white-space: pre-wrap;
+}
+
 .summary-controls {
     display: flex;
     flex-direction: column;

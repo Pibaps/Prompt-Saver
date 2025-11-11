@@ -2,6 +2,7 @@
 // provided callbacks and UI helpers. Keep it stateless; use the provided data bridge.
 
 import * as popupState from './state.js';
+import { getUtilsReference } from '../services/utilsReference.js';
 
 export function wireEvents({ elements, ui, data, fns }) {
   const {
@@ -199,6 +200,17 @@ export function wireEvents({ elements, ui, data, fns }) {
           if (!val) throw new Error(`Veuillez renseigner le paramètre: ${name}`);
           return val;
         });
+
+        // Replace [UTILS] placeholders with the reference file content
+        if (finalPrompt.includes('[UTILS]')) {
+          try {
+            const utilsReference = await getUtilsReference();
+            finalPrompt = finalPrompt.replace(/\[UTILS\]/g, utilsReference);
+          } catch (loadError) {
+            console.error('Erreur lors du chargement de la reference UTILS:', loadError);
+            throw new Error('Impossible de charger la reference [UTILS].');
+          }
+        }
 
         // If [URLX] placeholders exist, ensure scrapedData matches URLs count
         const hasUrlPlaceholders = /\[URL\d+\]/.test(finalPrompt);

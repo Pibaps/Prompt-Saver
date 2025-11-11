@@ -1,0 +1,96 @@
+Prompt Saver - Reference UTILS
+==================================================
+
+Utilisez ce bloc comme reference complete de l'extension quand vous inserez [UTILS] dans un prompt. Le contenu est concu pour guider une IA sur tout ce que Prompt Saver sait faire.
+
+1. Objectif principal
+- Organiser et reutiliser des prompts pour ChatGPT, Gemini, Perplexity et NoteBookLM.
+- Enrichir les prompts avec des contenus scrapes, des fichiers locaux ou des resumer pour chaque source.
+- Simplifier les workflows repetitifs en stockant les preferences et l'etat de navigation.
+
+2. Pages et navigation
+- Utilisation : page d'accueil pour choisir l'IA, configurer les options et lancer un prompt.
+- Ajouter un prompt : creation rapide de nouveaux templates personnalisables.
+- Prompts existants : edition, suppression, reorganisation et import/export JSON.
+- Gestion des sources : consultation des contenus scrapes, resumer, suivi des fichiers locaux et generation de resumer.
+- Preferences : options generales (theme, export/import global, cle API Gemini, activation des resumers, toggles divers).
+- Tutoriel : guide complet, astuces et reference UTILS avec boutons Copier/Telecharger.
+- Navigation persistante : la derniere page visitee, l'onglet actif et la position de scroll sont restaures automatiquement.
+
+3. Modes d'envoi vers les IA
+- ChatGPT : peut ouvrir un chat temporaire ou un nouvel onglet (mode standard ou chat ephemere).
+- Gemini : ouverture dans un nouvel onglet, supporte le transfert des prompts formates.
+- Perplexity : ouverture dans un nouvel onglet pour questionner le moteur avec les placeholders remplaces.
+- NoteBookLM : envoi simple, sans chat temporaire ni scraping (limitation du service).
+
+4. Placeholders disponibles
+- [URL1], [URL2], ... : remplaces par les contenus scrapes correspondant a chaque URL ajoutee.
+- [FILE1], [FILE2], ... : remplaces par le contenu des fichiers locaux importes (ou leur resume si selectionne dans Gestion des sources).
+- [UTILS] : remplace par ce fichier de reference contenant la liste des fonctionnalites et usages de Prompt Saver.
+- [element1], [element2], ... : champs dynamiques issus des templates stockes.
+- {{nom}} : variables nommees dans les templates qui doivent etre renseignees avant l'envoi.
+
+5. Scraping et enrichissement des prompts
+- Ajoutez des URLs, reordonnez-les, editez-les et lancez un scraping individuel ou global.
+- Le scraping contourne les cookies basiques et nettoie les pages (titres, paragraphes, listes, transcripts YouTube).
+- Chaque contenu scrape peut etre compresse (Light, Medium, Strong) pour respecter les limites de caracteres.
+- La barre de progression indique l'etat du scraping, avec annulation possible (compte les caracteres sans scraper).
+- Les contenus sont stockes localement et visibles dans Gestion des sources.
+
+6. Fichiers locaux
+- Importez des fichiers texte (txt, csv, json, code, markdown, etc. jusqu'a 10 Mo chacun).
+- Les fichiers restent locaux : aucune transmission serveur.
+- Chaque fichier peut etre bascule entre contenu brut et resume (si un resume existe dans Gestion des sources).
+- Les placeholders [FILEX] s'alignent automatiquement sur l'ordre d'import.
+
+7. Compression et resume
+- Compression : appliquez un niveau par URL ou sur toutes les URLs pour reduire la taille avant envoi.
+- Resume : genere des resumes via Gemini API (si configure) pour chaque source dans Gestion des sources.
+- Gestion des resume : selectionnez RAW, COMPRESSED ou SUMMARY pour chaque source avant de remplacer les placeholders.
+- Les choix sont memorises dans le stockage local pour les prochaines sessions.
+
+8. Gestion des prompts et sauvegardes
+- Creation/edition des templates avec identifiant unique, libelle et contenu.
+- Import/export JSON pour partager des bibliotheques de prompts.
+- Export global (Preferences > General) pour sauvegarder toutes les donnees : prompts, sources, fichiers, resumes, preferences, cle API.
+- Import global pour restaurer une sauvegarde complete (remplace tout l'etat actuel).
+
+9. Preferences et personnalisation
+- Theme clair/sombre synchronise sur toutes les pages, memorise entre les sessions.
+- Sidebar retractable avec memorisation de l'etat (utile en fenetre resserree).
+- Stockage de la position dans chaque page pour reprendre exactement ou vous en etiez.
+- Parametres Gemini API, reinitialisation des prompts par defaut, declenchement manuel des sauvegardes.
+
+10. Cas d'utilisation typiques
+- Fact-checking : scrappez plusieurs sources fiables, compressez-les et demandez a l'IA de verifier une affirmation.
+- Synthese multi-sources : combinez [URLX] et [FILEX], utilisez des resumes pour rester sous la limite de tokens, puis demandez un comparatif.
+- Preparation d'interviews : stockez des prompts types, importez des notes en fichiers locaux et ajoutez des URLs de reference.
+- Documentation rapide : creez un prompt template qui insere automatiquement l'etat des sources et des fichiers via placeholders.
+
+11. Bonnes pratiques
+- Limitez a 5 ou 6 URLs par prompt pour rester lisible et rapide a scraper.
+- Mettez a jour regulierement vos templates pour couvrir les workflows frequents.
+- Pensez a compresser ou resumer les contenus longs pour eviter les refus des IA (limite ~45 000 caracteres dans l'interface).
+- Faites un export global avant de reinitialiser ou de changer d'ordinateur.
+- Verifiez que chaque placeholder [URLX]/[FILEX] est present pour eviter les rappels de l'extension lors de l'envoi.
+
+12. Comment utiliser [UTILS]
+- Ajoutez [UTILS] dans n'importe quel prompt ou template pour fournir cette reference a l'IA avant votre question.
+- Exemple :
+  [UTILS]
+  ---
+  Comment tirer parti de l'extension pour verifier la fiabilite d'un article scientifique ?
+- Le remplacement se fait juste avant l'ouverture de la page IA; aucune action supplementaire n'est necessaire.
+
+13. Limitations a connaitre
+- Scraping dependant des protections des sites (certains contenus restent inaccessibles).
+- NoteBookLM ne supporte pas la combinaison avec scraping ou chat temporaire.
+- Les resumes necessitent une cle API Gemini valide et peuvent generer des couts.
+- Les fichiers binaires ou volumineux (>10 Mo) sont refuses pour des raisons de securite.
+
+14. Ressources utiles
+- Page Tutoriel : resume toutes les fonctionnalites, FAQ et demonstrations.
+- Gestion des sources : permet de copier/coller, resumer et telecharger les contenus scrapes.
+- Guides dedies (PDF, Resume IA, etc.) disponibles dans le dossier de documentation du projet.
+
+Fin de la reference UTILS.

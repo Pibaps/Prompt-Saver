@@ -31,8 +31,9 @@
         <li><a href="#" class="toggle-section" data-section="scrape-urls">Scraper des URLs</a></li>
         <li><a href="#" class="toggle-section" data-section="local-files">Fichiers locaux</a></li>
         <li><a href="#" class="toggle-section" data-section="manage-prompts">Gérer les prompts</a></li>
-        <li><a href="#" class="toggle-section" data-section="backup">Sauvegarde & Restauration</a></li>
+        <li><a href="#" class="toggle-section" data-section="backup">Sauvegarde &amp; Restauration</a></li>
         <li><a href="#" class="toggle-section" data-section="navigation">Navigation persistante</a></li>
+        <li><a href="#" class="toggle-section" data-section="utils-reference">Référence [UTILS]</a></li>
         <li><a href="#" class="toggle-section" data-section="faq">FAQ</a></li>
       </ul>
 
@@ -118,6 +119,21 @@
           <li>Quand vous rouvrez l'extension, vous revenez là où vous étiez.</li>
           <li>Le scroll et la position sont restaurés automatiquement.</li>
         </ul>
+      </div>
+
+      <div id="utils-reference" class="tutorial-section">
+        <h4>Référence [UTILS]</h4>
+        <p>Utilisez cette référence pour alimenter vos prompts avec <code>[UTILS]</code>. L'extension la remplace automatiquement par le contenu complet avant l'envoi vers votre IA.</p>
+        <div class="utils-actions">
+          <button id="copy-utils-btn" class="copy-btn" type="button" title="Copier la référence">Copier la référence</button>
+          <a id="download-utils-link" class="copy-btn" href="#" download="prompt-saver-utils.txt" title="Télécharger le fichier">Télécharger</a>
+        </div>
+        <textarea id="utils-reference-content" readonly rows="18" class="utils-reference-text" spellcheck="false"></textarea>
+        <p id="utils-reference-error" class="utils-reference-error" aria-live="polite"></p>
+        <p><strong>Astuce :</strong> Ajoutez simplement <code>[UTILS]</code> dans un template, puis complétez votre consigne, par exemple :</p>
+        <pre class="utils-reference-example">[UTILS]
+---
+Comment utiliser l'extension pour fact-checker une information ?</pre>
       </div>
 
       <div id="faq" class="tutorial-section">

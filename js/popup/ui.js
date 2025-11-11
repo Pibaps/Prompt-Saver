@@ -2,6 +2,7 @@
 import { showProgressBar as showProgressBarUtil, updateProgressBar as updateProgressBarUtil, extractPlaceholders } from './helpers.js';
 import { getPrompts } from './state.js';
 import { formatFileSize, getFileIcon } from '../services/fileManager.js';
+import { getUtilsReference } from '../services/utilsReference.js';
 // import { getSummaryPrompts } from '../services/summarization.js'; // REMOVED from main page, kept in sources page
 
 export function createUI({ elements, data }) {
@@ -14,6 +15,36 @@ export function createUI({ elements, data }) {
     'perplexity': 45000,
     'notebooklm': 2000
   };
+
+  let utilsReferenceLengthCache = null;
+
+  async function ensureUtilsReferenceLength() {
+    if (utilsReferenceLengthCache !== null) {
+      return utilsReferenceLengthCache;
+    }
+
+    try {
+      const reference = await getUtilsReference();
+      utilsReferenceLengthCache = reference.length;
+    } catch (error) {
+      console.error('Impossible de recuperer la reference UTILS pour le compteur:', error);
+      utilsReferenceLengthCache = 0;
+    }
+
+    return utilsReferenceLengthCache;
+  }
+
+  async function getUtilsContribution(text) {
+    if (!text) {
+      return 0;
+    }
+    const matches = text.match(/\[UTILS\]/g);
+    if (!matches || matches.length === 0) {
+      return 0;
+    }
+    const length = await ensureUtilsReferenceLength();
+    return length * matches.length;
+  }
 
   // Helper to set counter classes
   function updateCounterClasses(currentLength, limit) {
@@ -213,7 +244,7 @@ export function createUI({ elements, data }) {
   }
 
   // Character counter across prompt + scraped content
-  function updateCharCounter() {
+  async function updateCharCounter() {
     if (!promptContentArea || !charCounter) return;
 
     const aiType = aiTypeSelect?.value;
@@ -233,44 +264,46 @@ export function createUI({ elements, data }) {
     
     if (!promptType) {
       const baseLength = promptContentArea.value.length;
-      const totalLength = baseLength + scrapedLength + filesLength;
+      const utilsContribution = await getUtilsContribution(promptContentArea.value);
+      const totalLength = baseLength + scrapedLength + filesLength + utilsContribution;
       charCounter.textContent = `${totalLength}/${limit}`;
       updateCounterClasses(totalLength, limit);
       return;
     }
 
-    getPrompts().then((prompts) => {
-      const selectedPrompt = prompts.find(p => p.id === promptType);
-      if (!selectedPrompt) {
-        const baseLength = promptContentArea.value.length;
-        const totalLength = baseLength + scrapedLength + filesLength;
-        charCounter.textContent = `${totalLength}/${limit}`;
-        updateCounterClasses(totalLength, limit);
-        return;
-      }
-
-      let finalPrompt = promptContentArea?.value || toModelString(selectedPrompt);
-
-      const elementMatches = (finalPrompt.match(/\[élément\d*\]/gi) || []);
-      for (let i = 0; i < elementMatches.length; i++) {
-        const match = elementMatches[i];
-        const elementNumber = i + 1;
-        const elementValue = document.getElementById(`element${elementNumber}`)?.value.trim() || '';
-        finalPrompt = finalPrompt.replace(match, elementValue);
-      }
-
-      const { mustaches } = extractPlaceholders(finalPrompt);
-      mustaches.forEach(ph => {
-        const name = ph.replace(/\{\{|\}\}/g, '').trim();
-        const paramValue = document.getElementById(`ph_${name}`)?.value.trim() || '';
-        finalPrompt = finalPrompt.replace(ph, paramValue);
-      });
-
-      const totalLength = finalPrompt.length + scrapedLength + filesLength;
-
+    const prompts = await getPrompts();
+    const selectedPrompt = prompts.find(p => p.id === promptType);
+    if (!selectedPrompt) {
+      const baseLength = promptContentArea.value.length;
+      const utilsContribution = await getUtilsContribution(promptContentArea.value);
+      const totalLength = baseLength + scrapedLength + filesLength + utilsContribution;
       charCounter.textContent = `${totalLength}/${limit}`;
       updateCounterClasses(totalLength, limit);
+      return;
+    }
+
+    let finalPrompt = promptContentArea?.value || toModelString(selectedPrompt);
+
+    const elementMatches = (finalPrompt.match(/\[élément\d*\]/gi) || []);
+    for (let i = 0; i < elementMatches.length; i++) {
+      const match = elementMatches[i];
+      const elementNumber = i + 1;
+      const elementValue = document.getElementById(`element${elementNumber}`)?.value.trim() || '';
+      finalPrompt = finalPrompt.replace(match, elementValue);
+    }
+
+    const { mustaches } = extractPlaceholders(finalPrompt);
+    mustaches.forEach(ph => {
+      const name = ph.replace(/\{\{|\}\}/g, '').trim();
+      const paramValue = document.getElementById(`ph_${name}`)?.value.trim() || '';
+      finalPrompt = finalPrompt.replace(ph, paramValue);
     });
+
+    const utilsContribution = await getUtilsContribution(finalPrompt);
+    const totalLength = finalPrompt.length + scrapedLength + filesLength + utilsContribution;
+
+    charCounter.textContent = `${totalLength}/${limit}`;
+    updateCounterClasses(totalLength, limit);
   }
 
   // Render URL list with actions; callbacks provided by index

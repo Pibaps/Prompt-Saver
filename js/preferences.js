@@ -4,7 +4,9 @@ import { getSummaryPrompts, setSummaryPrompts, DEFAULT_SUMMARY_PROMPTS } from '.
 // Éléments DOM (seront initialisés dans DOMContentLoaded)
 let tabButtons, tabPanes, themeSelect, sidebarCollapsedCheckbox, addPromptBtn,
     promptsList, resetPromptsBtn, saveBtn, cancelBtn, promptTemplate, geminiApiKeyInput,
-    eyeButton, exportAllDataBtn, importAllDataBtn, importDataInput;
+    eyeButton, exportAllDataBtn, importAllDataBtn, importDataInput,
+    googleApiKeyInput, googleEyeButton, searchEngineIdInput,
+    historyEnabledCheckbox, historyRetentionSelect, clearHistoryBtn;
 
 // État des préférences
 let currentPrompts = [];
@@ -44,6 +46,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   exportAllDataBtn = document.getElementById('export-all-data-btn');
   importAllDataBtn = document.getElementById('import-all-data-btn');
   importDataInput = document.getElementById('import-data-input');
+  googleApiKeyInput = document.getElementById('google-api-key');
+  googleEyeButton = document.getElementById('googleEyeButton');
+  searchEngineIdInput = document.getElementById('search-engine-id');
+  historyEnabledCheckbox = document.getElementById('history-enabled');
+  historyRetentionSelect = document.getElementById('history-retention');
+  clearHistoryBtn = document.getElementById('clear-history-btn');
 
   // Debug: vérifier que les éléments existent
   console.log('tabButtons found:', tabButtons.length);
@@ -122,6 +130,11 @@ function setupEventListeners() {
     console.error('API key eye button elements not found!');
   }
 
+  // Toggle de visibilité pour Google API key
+  if (googleEyeButton && googleApiKeyInput) {
+    initAnimatedEye(googleEyeButton, googleApiKeyInput);
+  }
+
   // Gestion de l'export/import des données
   if (exportAllDataBtn) {
     exportAllDataBtn.addEventListener('click', exportAllUserData);
@@ -137,6 +150,26 @@ function setupEventListeners() {
     importDataInput.addEventListener('change', handleDataImport);
   } else {
     console.error('Import elements not found!');
+  }
+
+  // Gestion de l'historique
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener('click', async () => {
+      if (!confirm('Effacer tout l\'historique ? Cette action est irréversible.')) return;
+      try {
+        await chrome.storage.local.get(['promptHistory'], (result) => {
+          const history = result.promptHistory || {};
+          history.historyEntries = [];
+          history.settings = { ...history.settings, lastCleanup: Date.now() };
+          chrome.storage.local.set({ promptHistory: history }, () => {
+            showNotification('Historique effacé avec succès', 'success');
+          });
+        });
+      } catch (e) {
+        console.error('Error clearing history:', e);
+        showNotification('Erreur lors de l\'effacement de l\'historique', 'error');
+      }
+    });
   }
 
   console.log('Event listeners setup completed');
@@ -172,15 +205,31 @@ function switchTab(tabName) {
 // Chargement des préférences générales
 async function loadPreferences() {
   try {
-    const result = await chrome.storage.local.get(['theme', 'sidebarCollapsed', 'geminiApiKey']);
+    const result = await chrome.storage.local.get(['theme', 'sidebarCollapsed', 'geminiApiKey', 'googleSearchApiKey', 'googleSearchEngineId', 'promptHistory']);
     const theme = result.theme || 'dark';
     const sidebarCollapsed = result.sidebarCollapsed || false;
     const geminiApiKey = result.geminiApiKey || '';
+    const googleApiKey = result.googleSearchApiKey || '';
+    const searchEngineId = result.googleSearchEngineId || '';
+    const history = result.promptHistory || {};
+    const historySettings = history.settings || { enabled: false, retentionDays: 30 };
 
     themeSelect.value = theme;
     sidebarCollapsedCheckbox.checked = sidebarCollapsed;
     if (geminiApiKeyInput) {
       geminiApiKeyInput.value = geminiApiKey;
+    }
+    if (googleApiKeyInput) {
+      googleApiKeyInput.value = googleApiKey;
+    }
+    if (searchEngineIdInput) {
+      searchEngineIdInput.value = searchEngineId;
+    }
+    if (historyEnabledCheckbox) {
+      historyEnabledCheckbox.checked = historySettings.enabled;
+    }
+    if (historyRetentionSelect) {
+      historyRetentionSelect.value = String(historySettings.retentionDays);
     }
 
     // Appliquer le thème
@@ -371,11 +420,28 @@ async function savePreferences() {
     const theme = themeSelect.value;
     const sidebarCollapsed = sidebarCollapsedCheckbox.checked;
     const geminiApiKey = geminiApiKeyInput ? geminiApiKeyInput.value.trim() : '';
+    const googleApiKey = googleApiKeyInput ? googleApiKeyInput.value.trim() : '';
+    const searchEngineId = searchEngineIdInput ? searchEngineIdInput.value.trim() : '';
+
+    // Sauvegarder les paramètres d'historique
+    const historyEnabled = historyEnabledCheckbox ? historyEnabledCheckbox.checked : false;
+    const historyRetention = historyRetentionSelect ? parseInt(historyRetentionSelect.value) : 30;
+    
+    const result = await chrome.storage.local.get(['promptHistory']);
+    const history = result.promptHistory || { historyEntries: [] };
+    history.settings = {
+      enabled: historyEnabled,
+      retentionDays: historyRetention,
+      lastCleanup: Date.now()
+    };
 
     await chrome.storage.local.set({
       theme,
       sidebarCollapsed,
-      geminiApiKey
+      geminiApiKey,
+      googleSearchApiKey: googleApiKey,
+      googleSearchEngineId: searchEngineId,
+      promptHistory: history
     });
 
     // Appliquer immédiatement les changements à la page actuelle

@@ -53,6 +53,8 @@ export function wireEvents({ elements, ui, data, fns }) {
         urlScrapingContainer.style.display = 'block';
       }
       ui.updateCharCounter?.();
+      // Persist AI selection immediately for reliability
+      saveState && saveState();
     });
   }
 
@@ -135,6 +137,8 @@ export function wireEvents({ elements, ui, data, fns }) {
   if (promptContentArea) {
     promptContentArea.addEventListener('input', () => {
       ui.updateCharCounter?.();
+      // Persist text edits to ensure restoration after reload/navigation
+      saveState && saveState();
       // The checkUrlPlaceholders side-effect is inside popup.js through helpers
       // and wrapped via window.addUrl/removeUrl hooks; UI module only updates counter here.
     });
@@ -166,6 +170,12 @@ export function wireEvents({ elements, ui, data, fns }) {
         submitBtn.textContent = 'Envoi...';
 
         const aiType = aiTypeSelect?.value;
+        if (!aiType) {
+          alert('Veuillez choisir une IA dans la liste avant envoi.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Envoyer à l'IA";
+          return;
+        }
         const openNewTab = !!openNewTabCheckbox?.checked;
         const temporaryChatEl = document.getElementById('temporary-chat');
         const isTemporary = !!(temporaryChatEl && temporaryChatEl.checked);
@@ -250,6 +260,66 @@ export function wireEvents({ elements, ui, data, fns }) {
               finalPrompt = finalPrompt.replace(new RegExp(safePlaceholder, 'g'), replacement);
             }
           });
+        }
+
+        // Save to history if enabled
+        const historySettings = await popupState.getHistorySettings();
+        if (historySettings.enabled) {
+          try {
+            // Extract element values
+            const elementValues = {};
+            document.querySelectorAll('[id^="element"]').forEach(input => {
+              const number = input.id.replace('element', '');
+              elementValues[number] = input.value || '';
+            });
+            
+            // Extract param values
+            const paramValues = {};
+            document.querySelectorAll('[id^="ph_"]').forEach(input => {
+              const name = input.id.replace('ph_', '');
+              paramValues[name] = input.value || '';
+            });
+            
+            // Build history entry
+            const historyEntry = {
+              id: 'hist_' + Date.now(),
+              timestamp: Date.now(),
+              aiType: aiType,
+              promptTemplate: {
+                id: promptType || 'custom',
+                label: selectedPrompt?.label || 'Prompt personnalisé'
+              },
+              finalPrompt: finalPrompt,
+              charCount: finalPrompt.length,
+              inputs: {
+                elements: elementValues,
+                params: paramValues,
+                urls: data.urls.map((url, i) => ({
+                  index: i + 1,
+                  url: url,
+                  selectedStage: data.scrapedData[i]?.selectedStage || 'RAW',
+                  contentLength: data.scrapedData[i]?.length || 0
+                })),
+                files: data.files.map((file, i) => ({
+                  index: i + 1,
+                  name: file.name,
+                  useMode: file.useMode || 'RAW',
+                  contentLength: file.length || 0
+                })),
+                utilsUsed: (promptContentArea?.value || '').includes('[UTILS]')
+              },
+              options: {
+                openNewTab: openNewTab,
+                temporaryChat: isTemporary
+              }
+            };
+            
+            await popupState.addHistoryEntry(historyEntry);
+            await popupState.cleanOldEntries();
+          } catch (historyError) {
+            console.error('Error saving to history:', historyError);
+            // Don't block submission if history fails
+          }
         }
 
         chrome.runtime.sendMessage({

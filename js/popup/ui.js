@@ -102,35 +102,6 @@ export function createUI({ elements, data }) {
 
     scrapedContentPreview.style.display = 'block';
 
-    // Add global compression controls at the top
-    if (successful.length > 1) {
-      const globalControls = document.createElement('div');
-      globalControls.className = 'global-compression-controls';
-      globalControls.innerHTML = `
-        <div class="global-compression-header">
-          <i class="fas fa-layer-group"></i> Appliquer à toutes les URLs:
-        </div>
-        <div class="global-compression-buttons">
-          <button class="global-compression-btn" data-level="NONE" title="Aucune compression">
-            <i class="fas fa-ban"></i> Aucune
-          </button>
-          <button class="global-compression-btn" data-level="LIGHT" title="Compression légère (70%)">
-            <i class="fas fa-compress"></i> Légère
-          </button>
-          <button class="global-compression-btn" data-level="MEDIUM" title="Compression moyenne (50%)">
-            <i class="fas fa-compress-arrows-alt"></i> Moyenne
-          </button>
-          <button class="global-compression-btn" data-level="AGGRESSIVE" title="Compression agressive (30%)">
-            <i class="fas fa-compress-alt"></i> Agressive
-          </button>
-          <button class="global-compression-btn" data-level="AUTO" title="Compression automatique basée sur la taille">
-            <i class="fas fa-magic"></i> Auto
-          </button>
-        </div>
-      `;
-      scrapedContentList.insertBefore(globalControls, scrapedContentList.firstChild);
-    }
-
     successful.forEach((item) => {
       const urlIndex = data.urls.findIndex(u => u === item.url);
       const url = item.url;
@@ -155,8 +126,8 @@ export function createUI({ elements, data }) {
 
       // Compression info
       const compressionLevel = item.compressionLevel || 'NONE';
-      const originalLength = item.originalLength || item.length || 0;
-      const currentLength = item.length || 0;
+      const originalLength = item.originalLength || item.content?.length || item.length || 0;
+      const currentLength = item.compressedContent?.length || item.length || 0;
       const compressionActive = compressionLevel !== 'NONE' && originalLength > currentLength;
       
       let compressionBadge = '';
@@ -174,15 +145,19 @@ export function createUI({ elements, data }) {
         </span>`;
       }
 
+      // Compute display length based on selected stage
+      const displayLength = computeItemLengthForStage(item, selectedStage);
+
       const contentItem = document.createElement('div');
       contentItem.className = 'scraped-content-item-compact';
+      contentItem.setAttribute('data-url', url);
       contentItem.innerHTML = `
         <div class="compact-header">
           ${faviconHtml}
           <a href="${url}" target="_blank" class="compact-url" title="${url}">
             <span class="compact-url-text">${url}</span>
           </a>
-          <span class="compact-chars">${item.length || 0} car.</span>
+          <span class="compact-chars">${Number(displayLength || 0).toLocaleString()} car.</span>
         </div>
         <div class="compact-info">
           ${compressionBadge}
@@ -225,11 +200,44 @@ export function createUI({ elements, data }) {
           const url = e.currentTarget.dataset.url;
           const value = e.currentTarget.value;
           callbacks.setSelectedStage(url, value);
+          // Mettre à jour le compteur local de l'item et le compteur global
+          updateCompactCharsFor(url);
+          updateCharCounter();
         });
       });
     }
 
     // Load summary prompts and wire up summary events - REMOVED from main page, kept in sources page
+  }
+
+  // Compute item length for a given stage
+  function computeItemLengthForStage(item, stage) {
+    const rawLen = item.originalLength || item.content?.length || item.length || 0;
+    const compressedLen = item.compressedContent?.length || (item.compressionLevel && item.compressionLevel !== 'NONE' ? (item.length || 0) : 0);
+    const summaryLen = item.summary?.length || 0;
+    switch (stage) {
+      case 'RAW':
+        return rawLen;
+      case 'COMPRESSED':
+        return compressedLen || rawLen;
+      case 'SUMMARY':
+        return summaryLen || rawLen;
+      default:
+        return rawLen;
+    }
+  }
+
+  // Update the compact-chars display for a specific URL
+  function updateCompactCharsFor(url) {
+    if (!scrapedContentList) return;
+    const itemEl = scrapedContentList.querySelector(`.scraped-content-item-compact[data-url="${CSS.escape(url)}"]`);
+    if (!itemEl) return;
+    const charsEl = itemEl.querySelector('.compact-chars');
+    const item = data.scrapedData.find(d => d.url === url);
+    if (!charsEl || !item) return;
+    const stage = item.selectedStage || 'RAW';
+    const length = computeItemLengthForStage(item, stage);
+    charsEl.textContent = `${Number(length || 0).toLocaleString()} car.`;
   }
 
   // Helper to get compression level label
@@ -252,9 +260,35 @@ export function createUI({ elements, data }) {
 
     const promptType = promptTypeSelect?.value;
     
-    // Calculate lengths from scraped URLs and files
-    const scrapedLength = data.scrapedData.reduce((sum, d) => sum + (d.content?.length || 0), 0);
-    const filesLength = (data.files || []).reduce((sum, f) => {
+    // Get the current prompt text to check which placeholders are actually used
+    const currentPromptText = promptContentArea.value;
+    
+    // Calculate lengths only for URLs that are actually used in the prompt
+    const scrapedLength = data.scrapedData.reduce((sum, d, index) => {
+      const placeholder = `[URL${index + 1}]`;
+      // Only count if placeholder is in the prompt
+      if (!currentPromptText.includes(placeholder)) return sum;
+      
+      // Use the selected stage to compute the effective length
+      const stage = d.selectedStage || 'RAW';
+      let contentLength = 0;
+      if (stage === 'COMPRESSED' && (d.compressedContent || (d.compressionLevel && d.compressionLevel !== 'NONE'))) {
+        contentLength = d.compressedContent?.length || d.length || 0;
+      } else if (stage === 'SUMMARY' && d.summary) {
+        contentLength = d.summary.length;
+      } else {
+        contentLength = d.originalLength || d.content?.length || d.length || 0;
+      }
+      
+      return sum + contentLength;
+    }, 0);
+    
+    // Calculate file lengths only for files that are actually used
+    const filesLength = (data.files || []).reduce((sum, f, index) => {
+      const placeholder = `[FILE${index + 1}]`;
+      // Only count if placeholder is in the prompt
+      if (!currentPromptText.includes(placeholder)) return sum;
+      
       // If file has a summary and useMode is SUMMARY, use summary length, else use content length
       if (f.useMode === 'SUMMARY' && f.summary) {
         return sum + (f.summary.length || 0);
@@ -299,8 +333,36 @@ export function createUI({ elements, data }) {
       finalPrompt = finalPrompt.replace(ph, paramValue);
     });
 
+    // Recalculate scraped and files length based on finalPrompt (after template expansion)
+    const finalScrapedLength = data.scrapedData.reduce((sum, d, index) => {
+      const placeholder = `[URL${index + 1}]`;
+      if (!finalPrompt.includes(placeholder)) return sum;
+      
+      const stage = d.selectedStage || 'RAW';
+      let contentLength = 0;
+      if (stage === 'COMPRESSED' && (d.compressedContent || (d.compressionLevel && d.compressionLevel !== 'NONE'))) {
+        contentLength = d.compressedContent?.length || d.length || 0;
+      } else if (stage === 'SUMMARY' && d.summary) {
+        contentLength = d.summary.length;
+      } else {
+        contentLength = d.originalLength || d.content?.length || d.length || 0;
+      }
+      
+      return sum + contentLength;
+    }, 0);
+    
+    const finalFilesLength = (data.files || []).reduce((sum, f, index) => {
+      const placeholder = `[FILE${index + 1}]`;
+      if (!finalPrompt.includes(placeholder)) return sum;
+      
+      if (f.useMode === 'SUMMARY' && f.summary) {
+        return sum + (f.summary.length || 0);
+      }
+      return sum + (f.content?.length || 0);
+    }, 0);
+
     const utilsContribution = await getUtilsContribution(finalPrompt);
-    const totalLength = finalPrompt.length + scrapedLength + filesLength + utilsContribution;
+    const totalLength = finalPrompt.length + finalScrapedLength + finalFilesLength + utilsContribution;
 
     charCounter.textContent = `${totalLength}/${limit}`;
     updateCounterClasses(totalLength, limit);

@@ -16,6 +16,7 @@
     <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
     <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
     <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="history.html" class="nav-link" data-page="history"><i class="fas fa-history"></i> <span>Historique</span></a>
     <a href="preferences.html" class="nav-link active" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
     <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
   </div>
@@ -26,6 +27,12 @@
     <div class="preferences-tabs">
       <button class="tab-button active" data-tab="general">
         <i class="fas fa-sliders-h"></i> Général
+      </button>
+      <button class="tab-button" data-tab="search">
+        <i class="fas fa-search"></i> Recherche
+      </button>
+      <button class="tab-button" data-tab="history">
+        <i class="fas fa-history"></i> Historique
       </button>
       <button class="tab-button" data-tab="summarization">
         <i class="fas fa-file-alt"></i> Résumé IA
@@ -82,6 +89,75 @@
         </div>
       </div>
 
+      <!-- Onglet Recherche -->
+      <div id="search-tab" class="tab-pane">
+        <h4><i class="fas fa-search"></i> Configuration de la recherche Google</h4>
+
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong>Mode Recherche :</strong> Pour utiliser la fonctionnalité de recherche automatique, vous devez configurer une clé API Google Custom Search et créer un moteur de recherche personnalisé.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="google-api-key">Clé API Google :</label><br>
+          <div class="api-key-wrap">
+            <input type="password" id="google-api-key" placeholder="Entrez votre clé API Google" autocomplete="off">
+            <button id="googleEyeButton" class="eye" type="button"
+                    aria-label="Afficher la clé API"
+                    aria-pressed="false" title="Afficher/masquer la clé API">
+              <div class="eyeball">
+                <div class="iris">
+                  <div class="pupil"></div>
+                </div>
+                <div class="shine"></div>
+              </div>
+              <div class="lid top" aria-hidden="true"></div>
+              <div class="lid bottom" aria-hidden="true"></div>
+            </button>
+          </div>
+          <small class="help-text">Créez une clé API sur <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a> et activez l'API Custom Search.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="search-engine-id">Search Engine ID (cx) :</label><br>
+          <input type="text" id="search-engine-id" placeholder="Entrez votre Search Engine ID" autocomplete="off">
+          <small class="help-text">Créez un moteur de recherche personnalisé sur <a href="https://programmablesearchengine.google.com/controlpanel/create" target="_blank">Programmable Search Engine</a> et copiez l'ID.</small>
+        </div>
+
+        <div class="info-box warning">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <strong>Limites gratuites :</strong> L'API Google Custom Search offre 100 requêtes gratuites par jour. Au-delà, des frais s'appliquent.
+          </div>
+        </div>
+
+        <div class="setup-guide">
+          <h5><i class="fas fa-graduation-cap"></i> Guide de configuration rapide</h5>
+          <ol>
+            <li><strong>Créer une clé API :</strong>
+              <ul>
+                <li>Allez sur <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a></li>
+                <li>Créez un nouveau projet ou sélectionnez-en un existant</li>
+                <li>Cliquez sur "Créer des identifiants" → "Clé API"</li>
+                <li>Activez l'API "Custom Search API" dans la bibliothèque d'API</li>
+              </ul>
+            </li>
+            <li><strong>Créer un moteur de recherche :</strong>
+              <ul>
+                <li>Allez sur <a href="https://programmablesearchengine.google.com/controlpanel/create" target="_blank">Programmable Search Engine</a></li>
+                <li>Donnez un nom à votre moteur</li>
+                <li>Pour "Sites à rechercher", entrez <code>*</code> pour rechercher sur tout le Web</li>
+                <li>Activez "Rechercher sur tout le Web"</li>
+                <li>Créez le moteur et copiez l'ID (cx)</li>
+              </ul>
+            </li>
+            <li><strong>Copier les identifiants :</strong> Collez la clé API et le Search Engine ID dans les champs ci-dessus.</li>
+          </ol>
+        </div>
+      </div>
+
       <!-- Onglet Résumé IA -->
       <div id="summarization-tab" class="tab-pane">
         <h4><i class="fas fa-file-alt"></i> Paramètres de résumé IA</h4>
@@ -123,6 +199,52 @@
           <button id="reset-prompts-btn" class="reset-btn">
             <i class="fas fa-undo"></i> Réinitialiser aux prompts par défaut
           </button>
+        </div>
+      </div>
+
+      <!-- Onglet Historique -->
+      <div id="history-tab" class="tab-pane">
+        <h4><i class="fas fa-history"></i> Historique des prompts</h4>
+        
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong>Vie privée :</strong> L'historique enregistre chaque prompt envoyé avec tous ses détails (texte complet, valeurs d'entrée, IA utilisée). Ces données sont stockées localement dans votre navigateur.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" id="history-enabled">
+            Activer l'historique des prompts
+          </label>
+          <small class="help-text">Enregistre automatiquement chaque prompt envoyé pour consultation ultérieure</small>
+        </div>
+
+        <div class="form-group">
+          <label for="history-retention">Durée de conservation :</label><br>
+          <select id="history-retention">
+            <option value="7">7 jours</option>
+            <option value="30" selected>30 jours</option>
+            <option value="90">90 jours</option>
+            <option value="365">1 an</option>
+            <option value="-1">Indéfinie</option>
+          </select>
+          <small class="help-text">Les entrées plus anciennes seront automatiquement supprimées</small>
+        </div>
+
+        <div class="form-group">
+          <button id="clear-history-btn" class="clear-btn">
+            <i class="fas fa-trash"></i> Effacer tout l'historique
+          </button>
+          <small class="help-text">Supprime définitivement toutes les entrées d'historique</small>
+        </div>
+
+        <div class="info-box">
+          <i class="fas fa-info-circle"></i>
+          <div>
+            <strong>Note :</strong> L'historique est inclus dans l'export global des données (Général → Exporter toutes les données). Consultez l'historique via la page dédiée dans le menu de navigation.
+          </div>
         </div>
       </div>
     </div>

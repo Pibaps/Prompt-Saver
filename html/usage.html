@@ -16,6 +16,7 @@
     <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
     <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
     <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="history.html" class="nav-link" data-page="history"><i class="fas fa-history"></i> <span>Historique</span></a>
     <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
     <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
   </div>
@@ -72,17 +73,49 @@
         </div>
         <div id="progress-details" class="progress-details"></div>
       </div>
+    </div>
 
-      <!-- Aperçu du contenu scrapé (après scraping terminé) -->
-      <div id="scraped-content-preview" class="scraped-content-preview" style="display: none;">
-        <h4>Contenu scrapé :</h4>
-        <div id="scraped-content-list" class="scraped-content-list"></div>
-        <div class="preview-actions">
-          <button id="clear-scraped-btn" class="clear-btn">
-            <i class="fas fa-trash"></i> Effacer tout
-          </button>
+    <!-- Aperçu du contenu scrapé (options de compression/résumé par URL) -->
+    <div id="scraped-content-preview" class="scraped-content-preview" style="display: none;">
+      <h4>Contenu scrapé :</h4>
+      <div id="scraped-content-list" class="scraped-content-list"></div>
+      <div class="preview-actions">
+        <button id="clear-scraped-btn" class="clear-btn">
+          <i class="fas fa-trash"></i> Effacer tout
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Mode Recherche -->
+    <div class="form-group" id="research-mode-container">
+      <label for="research-query">Mode Recherche :</label><br>
+      <div class="research-input-container">
+        <input type="text" id="research-query" placeholder="Ex: meilleurs frameworks JavaScript 2025" class="research-query-field">
+        <div class="research-config">
+          <label for="research-count">Résultats:</label>
+          <select id="research-count" class="research-count-select">
+            <option value="3">3</option>
+            <option value="5" selected>5</option>
+            <option value="7">7</option>
+            <option value="10">10</option>
+          </select>
         </div>
       </div>
+      <div class="research-help">
+        <small><i class="fas fa-lightbulb"></i> L'extension lancera une recherche Google, récupérera automatiquement les X premiers résultats organiques, puis les scrappera. Les URLs seront ajoutées et utilisables via [URL1], [URL2], etc.</small>
+      </div>
+      <div id="research-progress" class="research-progress" style="display: none;">
+        <div class="progress-info">
+          <span id="research-progress-text">Préparation...</span>
+        </div>
+        <div class="progress-bar">
+          <div id="research-progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="research-progress-details" class="progress-details"></div>
+      </div>
+      <button id="start-research-btn" title="Lancer la recherche automatique">
+        <i class="fas fa-search"></i> Lancer la recherche
+      </button>
     </div>
 
     <!-- Section Fichiers locaux -->

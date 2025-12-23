@@ -93,4 +93,47 @@ Utilisez ce bloc comme reference complete de l'extension quand vous inserez [UTI
 - Gestion des sources : permet de copier/coller, resumer et telecharger les contenus scrapes.
 - Guides dedies (PDF, Resume IA, etc.) disponibles dans le dossier de documentation du projet.
 
+15. Mode Recherche
+- Automatise la collecte d'informations depuis Google via l'API Custom Search (JSON) : recherche, extraction d'URLs puis scraping automatique.
+- Pre-requis: renseignez la cle API Google et l'identifiant du moteur de recherche (cx) dans Preferences > Recherche.
+- Processus en 3 phases :
+  1. Appel API Google Custom Search avec votre requete et `cx` pour recuperer les liens organiques (non sponsorises).
+  2. Ajout des URLs : les liens trouves sont ajoutes et dedupliques dans votre liste.
+  3. Scraping automatique : les nouvelles URLs sont scrapées immediatement.
+- Configurable : choisissez le nombre de resultats (1 a 10).
+- Progression en temps reel avec barre de progression detaillee pour chaque etape.
+- Optimisation automatique de la requete pour maximiser la pertinence.
+- Deduplication des domaines pour eviter plusieurs URLs du meme site.
+- Compatible avec les placeholders : [URL1], [URL2], etc. se remplissent automatiquement apres la recherche.
+
+16. Historique des prompts
+- L'extension enregistre automatiquement tous les prompts envoyes vers les IA avec leur contenu complet.
+- Configuration dans Preferences > Historique :
+  * Activation/desactivation de l'enregistrement.
+  * Duree de conservation : 7, 30, 90, 365 jours ou indefini.
+  * Suppression complete de l'historique en un clic.
+- Page dediee Historique accessible depuis le menu :
+  * Recherche par mots-cles dans le contenu des prompts.
+  * Filtres : type d'IA (ChatGPT, Gemini, Perplexity, NoteBookLM), plage de dates, nom de template.
+  * Pagination : 20 entrees par page avec bouton "Charger plus".
+  * Actions : copier le prompt final, supprimer une entree, exporter l'historique complet en JSON.
+- Informations conservees pour chaque entree :
+  * Template utilise (ID et nom).
+  * IA selectionnee.
+  * Prompt final complet (avec toutes les valeurs remplacees).
+  * Valeurs des elements et placeholders.
+  * URLs scrapees utilisees.
+  * Fichiers locaux importes.
+  * Options activees (nouvel onglet, chat temporaire).
+  * Date et heure d'envoi.
+  * Nombre de caracteres du prompt final.
+- Nettoyage automatique : les anciennes entrees sont supprimees tous les jours selon la duree de conservation choisie (lors de l'envoi d'un nouveau prompt).
+- Confidentialite : toutes les donnees restent stockees localement sur votre ordinateur, rien n'est envoye vers des serveurs externes.
+- Export/Import : l'historique est automatiquement inclus lors de l'export complet des donnees (Preferences > General) pour transfert entre ordinateurs.
+- Cas d'utilisation :
+  * Traçabilite : retrouvez exactement ce qui a ete envoye a l'IA a un moment precis.
+  * Reutilisation : copiez un ancien prompt pour le modifier et le renvoyer.
+  * Audit : verifiez quelles sources et fichiers ont ete utilises pour un prompt specifique.
+  * Apprentissage : analysez vos prompts passes pour identifier ce qui fonctionne le mieux.
+
 Fin de la reference UTILS.

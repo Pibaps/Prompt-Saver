@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Historique</title>
+  <link rel="stylesheet" type="text/css" href="/css/styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo">Prompt Saver</div>
+    <button id="sidebar-toggle" class="sidebar-toggle">
+      <i class="fas fa-bars"></i>
+    </button>
+    <a href="usage.html" class="nav-link" data-page="usage"><i class="fas fa-home"></i> <span>Utilisation</span></a>
+    <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
+    <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
+    <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="history.html" class="nav-link active" data-page="history"><i class="fas fa-history"></i> <span>Historique</span></a>
+    <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
+    <a href="tutorial.html" class="nav-link" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
+  </div>
+  <div class="content history-page">
+    <h3><i class="fas fa-history"></i> Historique des prompts</h3>
+
+    <!-- Filters and Search -->
+    <div class="history-filters">
+      <div class="search-container">
+        <i class="fas fa-search"></i>
+        <input type="text" id="history-search" class="history-search-input" placeholder="Rechercher dans les prompts...">
+        <button id="clear-search-btn" class="clear-search-btn" style="display: none;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-group">
+          <label for="ai-filter">Type d'IA :</label>
+          <select id="ai-filter" class="filter-select">
+            <option value="all">Tous</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="gemini">Gemini</option>
+            <option value="perplexity">Perplexity</option>
+            <option value="notebooklm">NotebookLM</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="date-filter">Période :</label>
+          <select id="date-filter" class="filter-select">
+            <option value="all">Tout</option>
+            <option value="today">Aujourd'hui</option>
+            <option value="week">Cette semaine</option>
+            <option value="month">Ce mois</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="template-filter">Template :</label>
+          <select id="template-filter" class="filter-select">
+            <option value="all">Tous</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="export-history-btn" class="action-btn export-btn">
+          <i class="fas fa-download"></i> Exporter tout
+        </button>
+        <button id="clear-all-history-btn" class="action-btn clear-btn">
+          <i class="fas fa-trash"></i> Effacer tout
+        </button>
+      </div>
+    </div>
+
+    <!-- History List -->
+    <div id="history-list" class="history-list">
+      <!-- Entries will be loaded dynamically -->
+    </div>
+
+    <!-- Load More Button -->
+    <div id="load-more-container" class="load-more-container" style="display: none;">
+      <button id="load-more-btn" class="load-more-btn">
+        <i class="fas fa-chevron-down"></i> Charger plus
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="empty-state" style="display: none;">
+      <i class="fas fa-history"></i>
+      <h4>Aucun historique pour le moment</h4>
+      <p>Les prompts envoyés apparaîtront ici une fois l'historique activé.</p>
+      <a href="preferences.html" class="settings-link">
+        <i class="fas fa-cog"></i> Activer l'historique dans les préférences
+      </a>
+    </div>
+
+    <!-- Disabled State -->
+    <div id="disabled-state" class="empty-state" style="display: none;">
+      <i class="fas fa-ban"></i>
+      <h4>Historique désactivé</h4>
+      <p>L'historique n'est pas activé. Activez-le pour commencer à enregistrer vos prompts.</p>
+      <a href="preferences.html" class="settings-link">
+        <i class="fas fa-cog"></i> Aller aux préférences
+      </a>
+    </div>
+
+    <footer>
+      <p>&copy; 2024-2025 Pibaps. Tous droits réservés.</p>
+    </footer>
+  </div>
+
+  <script src="/js/navigation-persistence.js"></script>
+  <script type="module" src="/js/history.js"></script>
+</body>
+</html>

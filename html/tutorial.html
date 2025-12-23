@@ -16,6 +16,7 @@
     <a href="add-prompt.html" class="nav-link" data-page="add-prompt"><i class="fas fa-plus"></i> <span>Ajouter un prompt</span></a>
     <a href="existing-prompts.html" class="nav-link" data-page="existing-prompts"><i class="fas fa-list"></i> <span>Prompts existants</span></a>
     <a href="sources.html" class="nav-link" data-page="sources"><i class="fas fa-database"></i> <span>Gestion des sources</span></a>
+    <a href="history.html" class="nav-link" data-page="history"><i class="fas fa-history"></i> <span>Historique</span></a>
     <a href="preferences.html" class="nav-link" data-page="preferences"><i class="fas fa-cog"></i> <span>Préférences</span></a>
     <a href="tutorial.html" class="nav-link active" data-page="tutorial"><i class="fas fa-book"></i> <span>Tutoriel</span></a>
   </div>
@@ -29,9 +30,11 @@
         <li><a href="#" class="toggle-section" data-section="add-prompt">Ajouter un prompt</a></li>
         <li><a href="#" class="toggle-section" data-section="use-prompt">Utiliser un prompt</a></li>
         <li><a href="#" class="toggle-section" data-section="scrape-urls">Scraper des URLs</a></li>
+        <li><a href="#" class="toggle-section" data-section="research-mode">Mode Recherche</a></li>
         <li><a href="#" class="toggle-section" data-section="local-files">Fichiers locaux</a></li>
         <li><a href="#" class="toggle-section" data-section="manage-prompts">Gérer les prompts</a></li>
         <li><a href="#" class="toggle-section" data-section="backup">Sauvegarde &amp; Restauration</a></li>
+        <li><a href="#" class="toggle-section" data-section="history">Historique des prompts</a></li>
         <li><a href="#" class="toggle-section" data-section="navigation">Navigation persistante</a></li>
         <li><a href="#" class="toggle-section" data-section="utils-reference">Référence [UTILS]</a></li>
         <li><a href="#" class="toggle-section" data-section="faq">FAQ</a></li>
@@ -58,7 +61,43 @@
           <li><strong>ChatGPT :</strong> Chat temporaire et nouvel onglet disponibles.</li>
           <li><strong>Gemini/Perplexity :</strong> Nouvel onglet uniquement.</li>
           <li><strong>NoteBookLM :</strong> Pas de scraping ni chat temporaire.</li>
+          <li><strong>Sélection IA obligatoire :</strong> aucune IA par défaut. L'envoi est bloqué tant que vous n'avez pas choisi une IA.</li>
         </ul>
+
+        <h5>Exemple de prompt complet dans l'extension</h5>
+        <p>Voici un exemple concret de ce à quoi ressemble un prompt stocké dans Prompt Saver, avec tous ses champs et l'utilisation des placeholders :</p>
+        <div class="info-callout">
+          <strong>ID du prompt :</strong> fact-check-multi-sources<br>
+          <strong>Label du prompt :</strong> Vérification factuelle multi-sources<br>
+          <strong>Modèle du prompt :</strong><br>
+          <pre class="prompt-example">[UTILS]
+
+Vérifie la fiabilité de cette affirmation : [élément1]
+
+Sources à analyser :
+[URL1]
+[URL2]
+[FILE1]
+
+Paramètres supplémentaires :
+- Niveau de rigueur : {{rigueur}}
+- Format de sortie : {{format}}</pre>
+        </div>
+        <p><strong>Explication :</strong></p>
+        <ul>
+          <li><strong>ID :</strong> Identifiant unique pour le prompt (utilisé en interne).</li>
+          <li><strong>Label :</strong> Nom affiché dans la liste des prompts.</li>
+          <li><strong>Modèle :</strong> Le texte du prompt avec des placeholders :
+            <ul>
+              <li><code>[élément1]</code> : Champ dynamique à remplir avant envoi (ici, l'affirmation à vérifier).</li>
+              <li><code>[URL1]</code>, <code>[URL2]</code> : Remplacés par le contenu scrapé des URLs ajoutées.</li>
+              <li><code>[FILE1]</code> : Remplacé par le contenu du fichier local importé.</li>
+              <li><code>{{rigueur}}</code>, <code>{{format}}</code> : Paramètres nommés à renseigner (ex: "élevé", "bullet points").</li>
+              <li><code>[UTILS]</code> : Remplacé par la référence complète de l'extension.</li>
+            </ul>
+          </li>
+        </ul>
+        <p><strong>Utilisation :</strong> Lors de l'envoi, l'extension remplace automatiquement tous les placeholders par les valeurs saisies/scrapées, puis ouvre la page IA avec le prompt final assemblé.</p>
       </div>
 
       <div id="scrape-urls" class="tutorial-section">
@@ -75,6 +114,61 @@
           <li>Persistance des URLs et contenus scrapés.</li>
         </ul>
         <p><strong>Conseils :</strong> Utilisez des URLs complètes, limitez à 5-6 URLs, le contenu est conservé jusqu'à modification.</p>
+      </div>
+
+      <div id="research-mode" class="tutorial-section">
+        <h4>Mode Recherche</h4>
+        <p>Le mode recherche automatise la collecte d'informations depuis Google : il effectue une recherche via l'API Google Custom Search, extrait les URLs pertinentes, les ajoute à votre liste et les scrape automatiquement.</p>
+        
+        <div class="info-callout">
+          <i class="fas fa-exclamation-circle"></i>
+          <strong>Configuration requise :</strong> Vous devez d'abord configurer l'API Google Custom Search dans les Préférences → Recherche.
+        </div>
+
+        <h5>Configuration initiale (à faire une fois)</h5>
+        <ol>
+          <li>Allez dans <strong>Préférences → Recherche</strong>.</li>
+          <li>Créez une clé API Google sur <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Google Cloud Console</a> :
+            <ul>
+              <li>Créez un nouveau projet ou sélectionnez-en un</li>
+              <li>Cliquez sur "Créer des identifiants" → "Clé API"</li>
+              <li>Activez l'API "Custom Search API" dans la bibliothèque</li>
+            </ul>
+          </li>
+          <li>Créez un moteur de recherche sur <a href="https://programmablesearchengine.google.com/controlpanel/create" target="_blank">Programmable Search Engine</a> :
+            <ul>
+              <li>Donnez un nom à votre moteur</li>
+              <li>Pour "Sites à rechercher", entrez <code>*</code></li>
+              <li>Activez "Rechercher sur tout le Web"</li>
+              <li>Copiez l'ID du moteur (cx)</li>
+            </ul>
+          </li>
+          <li>Collez la clé API et le Search Engine ID dans les Préférences.</li>
+          <li>Sauvegardez les préférences.</li>
+        </ol>
+
+        <h5>Utilisation</h5>
+        <ol>
+          <li>Entrez votre requête de recherche dans le champ dédié (section "Mode Recherche").</li>
+          <li>Sélectionnez le nombre de résultats souhaités (1 à 10).</li>
+          <li>Cliquez sur "Lancer la recherche".</li>
+          <li>L'extension effectuera automatiquement :
+            <ul>
+              <li>La recherche Google via l'API officielle</li>
+              <li>L'extraction des URLs des résultats</li>
+              <li>L'ajout des URLs à votre liste</li>
+              <li>Le scraping automatique du contenu</li>
+            </ul>
+          </li>
+        </ol>
+        <ul>
+          <li><strong>API officielle :</strong> Utilise l'API Google Custom Search JSON (fiable et stable).</li>
+          <li><strong>Limite gratuite :</strong> 100 requêtes par jour incluses gratuitement.</li>
+          <li><strong>Déduplication :</strong> Les URLs déjà présentes ne sont pas ajoutées en double.</li>
+          <li><strong>Progression en temps réel :</strong> Barre de progression détaillée affichant chaque étape.</li>
+          <li><strong>Scraping automatique :</strong> Le contenu est immédiatement disponible après la recherche.</li>
+        </ul>
+        <p><strong>Conseils :</strong> Utilisez des requêtes précises pour de meilleurs résultats. Commencez avec 3-5 résultats pour tester. Surveillez votre quota d'API (100 requêtes gratuites/jour).</p>
       </div>
 
       <div id="local-files" class="tutorial-section">
@@ -110,6 +204,58 @@
           <li>Cliquez sur "Importer des données" pour restaurer depuis un fichier exporté.</li>
         </ol>
         <p><strong>Attention :</strong> L'import remplace toutes vos données actuelles. Faites toujours un export avant !</p>
+      </div>
+
+      <div id="history" class="tutorial-section">
+        <h4>Historique des prompts</h4>
+        <p>L'extension enregistre automatiquement tous les prompts envoyés vers les IA avec leur contenu complet pour traçabilité et référence future.</p>
+        
+        <h5>Activation</h5>
+        <ol>
+          <li>Allez dans <strong>Préférences &gt; Historique</strong>.</li>
+          <li>Cochez <strong>"Activer l'historique des prompts"</strong>.</li>
+          <li>Choisissez la durée de conservation (7, 30, 90, 365 jours ou indéfini).</li>
+        </ol>
+
+        <h5>Consultation</h5>
+        <ol>
+          <li>Cliquez sur <strong>Historique</strong> dans le menu.</li>
+          <li>Utilisez les filtres : recherche, type d'IA, période, template.</li>
+          <li>Cliquez sur une entrée pour voir tous les détails.</li>
+        </ol>
+
+        <h5>Fonctionnalités</h5>
+        <ul>
+          <li><strong>Recherche :</strong> trouvez rapidement un prompt par mots-clés.</li>
+          <li><strong>Filtres :</strong> par IA (ChatGPT, Gemini...), date, ou nom de template.</li>
+          <li><strong>Copier :</strong> copiez le prompt final en un clic.</li>
+          <li><strong>Exporter :</strong> exportez l'historique complet en JSON.</li>
+          <li><strong>Supprimer :</strong> supprimez une entrée ou tout l'historique.</li>
+        </ul>
+
+        <h5>Informations conservées</h5>
+        <ul>
+          <li>Template utilisé (ID et nom)</li>
+          <li>IA sélectionnée</li>
+          <li>Prompt final complet (avec toutes les valeurs)</li>
+          <li>Valeurs des éléments et placeholders</li>
+          <li>URLs scrapées</li>
+          <li>Fichiers uploadés</li>
+          <li>Options (nouvel onglet, chat temporaire)</li>
+          <li>Date et heure d'envoi</li>
+          <li>Nombre de caractères</li>
+        </ul>
+
+        <h5>Nettoyage automatique</h5>
+        <p>Les anciennes entrées sont supprimées automatiquement selon la durée de conservation choisie. Le nettoyage s'effectue tous les jours lors de l'envoi d'un nouveau prompt.</p>
+
+        <div class="info-callout">
+          <strong><i class="fas fa-shield-alt"></i> Confidentialité :</strong> Toutes les données d'historique restent stockées localement sur votre ordinateur. Rien n'est envoyé vers des serveurs externes.
+        </div>
+
+        <div class="info-callout">
+          <strong><i class="fas fa-download"></i> Export/Import :</strong> L'historique est automatiquement inclus lors de l'export complet des données (Préférences &gt; Général). Vous pouvez ainsi transférer votre historique entre différents ordinateurs.
+        </div>
       </div>
 
       <div id="navigation" class="tutorial-section">

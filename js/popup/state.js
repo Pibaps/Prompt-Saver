@@ -91,3 +91,78 @@ export async function getSummarizationSettings() {
 export async function setSummarizationSettings(settings) {
   await chromeSet({ summarizationSettings: settings });
 }
+
+// History settings and management
+const DEFAULT_HISTORY_SETTINGS = {
+  enabled: false,
+  retentionDays: 30,
+  lastCleanup: Date.now()
+};
+
+export async function getHistorySettings() {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || {};
+  return history.settings || DEFAULT_HISTORY_SETTINGS;
+}
+
+export async function setHistorySettings(settings) {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || { historyEntries: [] };
+  history.settings = { ...DEFAULT_HISTORY_SETTINGS, ...settings };
+  await chromeSet({ promptHistory: history });
+}
+
+export async function getHistoryEntries() {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || {};
+  return history.historyEntries || [];
+}
+
+export async function addHistoryEntry(entry) {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || { historyEntries: [], settings: DEFAULT_HISTORY_SETTINGS };
+  history.historyEntries.unshift(entry);
+  await chromeSet({ promptHistory: history });
+}
+
+export async function deleteHistoryEntry(id) {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || { historyEntries: [] };
+  history.historyEntries = history.historyEntries.filter(e => e.id !== id);
+  await chromeSet({ promptHistory: history });
+}
+
+export async function clearHistory() {
+  const res = await chromeGet(['promptHistory']);
+  const history = res.promptHistory || {};
+  history.historyEntries = [];
+  history.settings = { ...history.settings, lastCleanup: Date.now() };
+  await chromeSet({ promptHistory: history });
+}
+
+export async function cleanOldEntries() {
+  const settings = await getHistorySettings();
+  if (settings.retentionDays === -1) return;
+  const hoursSinceCleanup = (Date.now() - settings.lastCleanup) / (1000 * 60 * 60);
+  if (hoursSinceCleanup < 24) return;
+  const cutoffDate = Date.now() - (settings.retentionDays * 24 * 60 * 60 * 1000);
+  const allEntries = await getHistoryEntries();
+  const filtered = allEntries.filter(entry => entry.timestamp >= cutoffDate);
+  if (filtered.length < allEntries.length) {
+    const res = await chromeGet(['promptHistory']);
+    const history = res.promptHistory || {};
+    history.historyEntries = filtered;
+    history.settings = { ...settings, lastCleanup: Date.now() };
+    await chromeSet({ promptHistory: history });
+  }
+}
+
+export async function exportHistoryToJSON() {
+  const entries = await getHistoryEntries();
+  const settings = await getHistorySettings();
+  return JSON.stringify({
+    exportInfo: { feature: 'Prompt History', exportDate: new Date().toISOString(), entryCount: entries.length },
+    historyEntries: entries,
+    settings: settings
+  }, null, 2);
+}

@@ -124,13 +124,25 @@ export function compressTextByLevel(text, compressionLevel) {
   }
 
   const compressed = summarizeExtractively(text, ratio);
-  
-  // Sécurité : si la compression donne un résultat vide ou trop court, garder l'original
-  if (!compressed || compressed.length < text.length * 0.5) {
+
+  if (!compressed) {
     return text;
   }
 
-  return compressed;
+  const normalized = compressed.trim();
+  if (!normalized) {
+    return text;
+  }
+
+  const originalLength = text.length || 1;
+  const ratioAchieved = normalized.length / originalLength;
+
+  // Ne garder l'original qu'en cas d'absence de gain réel ou de réduction extrême (<5%)
+  if (ratioAchieved >= 0.98 || ratioAchieved <= 0.05) {
+    return text;
+  }
+
+  return normalized;
 }
 
 /**

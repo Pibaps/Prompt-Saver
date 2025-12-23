@@ -6,6 +6,7 @@ import { compressTextByLevel, compressionSettings, autoSelectCompression } from 
 import * as summarizationService from '../services/summarization.js';
 import pageScraper from '../services/scraper/index.js';
 import * as fileManager from '../services/fileManager.js';
+import { searchGoogleAndExtractUrls, optimizeSearchQuery } from '../services/googleSearch.js';
 // Summarization feature removed
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -67,6 +68,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   const addFileBtn = document.getElementById('add-file-btn');
   const fileList = document.getElementById('file-list');
 
+  // Research mode elements
+  const researchQuery = document.getElementById('research-query');
+  const researchCount = document.getElementById('research-count');
+  const startResearchBtn = document.getElementById('start-research-btn');
+  const researchProgress = document.getElementById('research-progress');
+  const researchProgressText = document.getElementById('research-progress-text');
+  const researchProgressFill = document.getElementById('research-progress-fill');
+  const researchProgressDetails = document.getElementById('research-progress-details');
+
   // In-memory state used by UI and events
   let scrapedData = [];
   let isScrapingInProgress = false;
@@ -86,7 +96,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     scrapedContentPreview, scrapedContentList, clearScrapedBtn, progressContainer,
     progressText, progressFill, progressDetails, cancelScrapingBtn, urlReminder,
     urlCount, missingUrls,
-    fileUploadContainer, fileInput, addFileBtn, fileList
+    fileUploadContainer, fileInput, addFileBtn, fileList,
+    researchQuery, researchCount, startResearchBtn, researchProgress,
+    researchProgressText, researchProgressFill, researchProgressDetails
   };
 
   // Data bridge to keep references reactive
@@ -145,12 +157,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function removeUrl(index) {
+    const removedUrl = urls[index];
     urls.splice(index, 1);
-  scrapedData = [];
-  updateUrlMappings();
-  updateUrlList();
-  updateScrapedContentPreview();
-  saveState();
+    
+    // Supprimer uniquement les données scrapées correspondant à cette URL
+    scrapedData = scrapedData.filter(item => item.url !== removedUrl);
+    
+    updateUrlMappings();
+    updateUrlList();
+    updateScrapedContentPreview();
+    updateCharCounter();
+    saveState();
   }
 
   // Expose small globals for compatibility (placeholder reminder hooks)
@@ -293,13 +310,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   function restoreState() {
     chrome.storage.local.get(['extensionState'], (result) => {
       const state = result.extensionState || {};
-      if (state.urls && Array.isArray(state.urls)) { urls = state.urls; updateUrlList(); }
-      if (state.files && Array.isArray(state.files)) { files = state.files; updateFileList(); }
+      if (state.urls && Array.isArray(state.urls)) { urls = state.urls; }
+      if (state.files && Array.isArray(state.files)) { files = state.files; }
       if (state.scrapedData) { 
         scrapedData = state.scrapedData; 
       }
       
-      // Toujours appeler updateScrapedContentPreview pour gérer l'affichage (même si vide)
+      // Mettre à jour l'affichage avec les données restaurées
+      updateUrlList();
+      updateFileList();
       updateUrlMappings(); 
       updateScrapedContentPreview(); 
       updateCharCounter();
@@ -369,11 +388,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const state = {
       urls,
       files,
-      scrapedData,
-        scrapedData: scrapedData.map(item => ({
-          ...item,
-          selectedStage: item.selectedStage || 'RAW'
-        })),
+      scrapedData: scrapedData.map(item => ({
+        ...item,
+        selectedStage: item.selectedStage || 'RAW'
+      })),
+      aiType: aiTypeSelect?.value || '',
       promptType: promptTypeSelect?.value || '',
       promptContent: promptContentArea?.value || '',
       elementValues,
@@ -487,7 +506,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             elementInput.rows = 4;
             elementInput.cols = 40;
             elementInput.placeholder = `Entrez l'élément ${elementNumber} ici...`;
-            elementInput.addEventListener('input', updateCharCounter);
+            elementInput.addEventListener('input', () => { updateCharCounter(); saveState(); });
             modelContainer.appendChild(elementLabel);
             modelContainer.appendChild(elementInput);
           }
@@ -499,17 +518,166 @@ document.addEventListener('DOMContentLoaded', async () => {
             input.id = `ph_${name}`;
             input.rows = 3;
             input.placeholder = `Entrez la valeur pour ${name}`;
-            input.addEventListener('input', updateCharCounter);
+            input.addEventListener('input', () => { updateCharCounter(); saveState(); });
             modelContainer.appendChild(label);
             modelContainer.appendChild(input);
           });
-          if (promptContentArea) { promptContentArea.value = modelStr; updateCharCounter(); }
+          if (promptContentArea) { promptContentArea.value = modelStr; updateCharCounter(); saveState(); }
+          // Ensure dynamic listeners exist for persistence
+          addDynamicElementListeners();
         } else {
           if (modelContainer) modelContainer.innerHTML = '';
-          if (promptContentArea) { promptContentArea.value = ''; updateCharCounter(); }
+          if (promptContentArea) { promptContentArea.value = ''; updateCharCounter(); saveState(); }
         }
       });
     });
+  }
+
+  // Research mode ---------------------------------------------------------
+  function updateResearchProgress(percent, text, details = '') {
+    if (!researchProgress || !researchProgressText || !researchProgressFill || !researchProgressDetails) return;
+    researchProgressText.textContent = text;
+    researchProgressFill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+    researchProgressDetails.textContent = details;
+  }
+
+  async function startResearchMode() {
+    const query = researchQuery?.value?.trim();
+    if (!query) {
+      alert('Veuillez entrer une requête de recherche');
+      return;
+    }
+
+    const count = parseInt(researchCount?.value || '5', 10);
+    if (count < 1 || count > 10) {
+      alert('Le nombre de résultats doit être entre 1 et 10');
+      return;
+    }
+
+    // Disable button and show progress
+    if (startResearchBtn) {
+      startResearchBtn.disabled = true;
+      startResearchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Recherche...';
+    }
+    if (researchProgress) {
+      researchProgress.style.display = 'block';
+    }
+
+    try {
+      // Phase 1: Google Search
+      updateResearchProgress(10, 'Recherche Google...', `Recherche de "${query}"`);
+      await new Promise(r => setTimeout(r, 300));
+
+      const foundUrls = await searchGoogleAndExtractUrls(query, count);
+      
+      if (!foundUrls || foundUrls.length === 0) {
+        updateResearchProgress(100, 'Aucun résultat trouvé', 'Essayez une autre requête');
+        setTimeout(() => {
+          if (researchProgress) researchProgress.style.display = 'none';
+        }, 3000);
+        return;
+      }
+
+      updateResearchProgress(25, `${foundUrls.length} résultats trouvés`, 'Ajout aux URLs...');
+      await new Promise(r => setTimeout(r, 200));
+
+      // Phase 2: Add URLs to the list
+      const addedCount = foundUrls.filter(url => {
+        if (!urls.includes(url)) {
+          urls.push(url);
+          return true;
+        }
+        return false;
+      }).length;
+
+      updateUrlList();
+      updateUrlMappings();
+      updateCharCounter();
+      checkUrlPlaceholders();
+      saveState();
+
+      updateResearchProgress(40, `${addedCount} URLs ajoutées`, 'Préparation du scraping...');
+      await new Promise(r => setTimeout(r, 300));
+
+      // Phase 3: Automatic scraping
+      if (addedCount === 0) {
+        updateResearchProgress(100, 'Toutes les URLs existent déjà', 'Aucun scraping nécessaire');
+        setTimeout(() => {
+          if (researchProgress) researchProgress.style.display = 'none';
+        }, 3000);
+        return;
+      }
+
+      updateResearchProgress(50, 'Scraping automatique...', `0/${addedCount} URLs scrapées`);
+      
+      scrapingCancelled = false;
+      isScrapingInProgress = true;
+
+      const newUrls = foundUrls.filter(url => urls.includes(url));
+      const scrapedResults = await pageScraper.scrapeUrls(newUrls, (progress, currentUrl, index) => {
+        if (scrapingCancelled) {
+          throw new Error('SCRAPING_CANCELLED');
+        }
+        const overallProgress = 50 + (progress * 0.4);
+        const status = progress < 100 
+          ? `Scraping: ${currentUrl.substring(0, 40)}...` 
+          : `URL ${index + 1}/${newUrls.length} terminée`;
+        updateResearchProgress(overallProgress, 'Scraping en cours...', `${index + 1}/${newUrls.length} URLs scrapées`);
+      });
+
+      if (scrapingCancelled) {
+        updateResearchProgress(100, 'Scraping annulé', 'Opération interrompue');
+        setTimeout(() => {
+          if (researchProgress) researchProgress.style.display = 'none';
+        }, 2000);
+        return;
+      }
+
+      // Merge scraped data
+      scrapedResults.forEach(newItem => {
+        const existingIndex = scrapedData.findIndex(item => item.url === newItem.url);
+        if (existingIndex === -1) {
+          scrapedData.push(newItem);
+        } else {
+          scrapedData[existingIndex] = { ...scrapedData[existingIndex], ...newItem };
+        }
+      });
+
+      updateResearchProgress(95, 'Finalisation...', 'Mise à jour de l\'interface');
+      updateUrlMappings();
+      updateUrlList(); // Mise à jour visuelle (marquer en vert)
+      updateScrapedContentPreview();
+      updateCharCounter();
+      saveState();
+
+      updateResearchProgress(100, 'Recherche terminée !', `${addedCount} URLs scrapées avec succès`);
+      
+      // Clear input
+      if (researchQuery) researchQuery.value = '';
+
+      // Hide progress after delay
+      setTimeout(() => {
+        if (researchProgress) researchProgress.style.display = 'none';
+      }, 3000);
+
+    } catch (error) {
+      console.error('Erreur mode recherche:', error);
+      updateResearchProgress(100, 'Erreur', error.message || 'Une erreur est survenue');
+      setTimeout(() => {
+        if (researchProgress) researchProgress.style.display = 'none';
+      }, 3000);
+    } finally {
+      isScrapingInProgress = false;
+      if (startResearchBtn) {
+        startResearchBtn.disabled = false;
+        startResearchBtn.innerHTML = '<i class="fas fa-search"></i> Lancer la recherche';
+      }
+    }
+  }
+
+  // Attach research mode event
+  if (startResearchBtn) {
+    startResearchBtn.addEventListener('click', startResearchMode);
   }
 
   // Scrape-all flow ---------------------------------------------------------
@@ -548,6 +716,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         scrapeUrlsBtn.disabled = false;
         scrapeUrlsBtn.innerHTML = '<i class="fas fa-spider"></i> Scraper tout';
         isScrapingInProgress = false;
+      }
+    });
+  }
+
+  // Clear all scraped content
+  if (clearScrapedBtn) {
+    clearScrapedBtn.addEventListener('click', () => {
+      if (confirm('Êtes-vous sûr de vouloir effacer tout le contenu scrapé ?')) {
+        scrapedData = [];
+        updateUrlMappings();
+        updateScrapedContentPreview();
+        updateCharCounter();
+        updateUrlList();
+        saveState();
       }
     });
   }
@@ -829,6 +1011,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   restoreState();
   restorePromptFormState();
 
+  // Persist add-prompt inputs live
+  if (isAddPromptPage) {
+    ['new-prompt-id', 'new-prompt-label', 'new-prompt-model'].forEach(fid => {
+      const el = document.getElementById(fid);
+      if (el) el.addEventListener('input', savePromptFormState);
+    });
+  }
+
   // Auto-save state when popup is about to close
   window.addEventListener('beforeunload', () => {
     // Synchronous save for beforeunload
@@ -925,15 +1115,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Prompt forms: add/save/download/upload ---------------------------------
   if (addPromptBtn) {
     addPromptBtn.addEventListener('click', async () => {
-      const newPromptId = document.getElementById('new-prompt-id')?.value.trim();
-      const newPromptLabel = document.getElementById('new-prompt-label')?.value.trim();
-      const newPromptModel = document.getElementById('new-prompt-model')?.value.trim();
+      const idField = document.getElementById('new-prompt-id');
+      const labelField = document.getElementById('new-prompt-label');
+      const modelField = document.getElementById('new-prompt-model');
+      const newPromptId = idField?.value.trim();
+      const newPromptLabel = labelField?.value.trim();
+      const newPromptModel = modelField?.value.trim();
       if (!newPromptId || !newPromptLabel || !newPromptModel) { alert('Veuillez remplir tous les champs pour ajouter un nouveau prompt !'); return; }
       chrome.storage.local.get(['prompts'], (result) => {
         const prompts = result.prompts || [];
         if (prompts.some(p => p.id === newPromptId)) { alert('Un prompt avec cet ID existe déjà. Veuillez choisir un autre ID.'); return; }
         prompts.push({ id: newPromptId, label: newPromptLabel, model: newPromptModel });
-        chrome.storage.local.set({ prompts }, () => {
+        chrome.storage.local.set({ prompts }, async () => {
           const option = document.createElement('option'); option.value = newPromptId; option.textContent = newPromptLabel; document.getElementById('prompt-type')?.appendChild(option);
           const promptDiv = document.createElement('div'); const promptText = document.createElement('span'); promptText.textContent = `${newPromptLabel} (ID: ${newPromptId}) - ${newPromptModel}`;
           const deleteButton = document.createElement('button'); deleteButton.textContent = 'Supprimer';
@@ -950,6 +1143,12 @@ document.addEventListener('DOMContentLoaded', async () => {
           });
           promptDiv.appendChild(promptText); promptDiv.appendChild(deleteButton); document.getElementById('existing-prompts')?.appendChild(promptDiv);
           alert('Nouveau prompt ajouté avec succès !');
+          // Clear form fields after successful add
+          if (idField) idField.value = '';
+          if (labelField) labelField.value = '';
+          if (modelField) modelField.value = '';
+          // Clear persisted add-prompt form state
+          try { await popupState.setAddPromptFormState({ newPromptId: '', newPromptLabel: '', newPromptModel: '', timestamp: Date.now() }); } catch {}
         });
       });
     });
